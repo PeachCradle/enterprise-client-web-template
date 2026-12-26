@@ -13,8 +13,6 @@
 3. 选择 **Report a vulnerability**（报告漏洞），提交私密漏洞报告。
 4. 如果仓库尚未启用私密漏洞报告，请只创建一个不含漏洞细节的 Issue，请维护者提供私下联系渠道。
 
-仓库维护者在公开仓库前，应在 GitHub 的 **Settings → Advanced Security** 中启用 **Private vulnerability reporting**。
-
 报告中请尽量包含：
 
 - 受影响的版本和运行环境；
