@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}发票抬头 · {{ brand_name }}{% endblock %}
+{% block content %}
+<section class="hero"><h1>发票抬头</h1><p>保存个人或企业抬头，开票时直接选用。</p></section>
+<div class="pay-grid">
+  <div class="panel">
+    <form method="post" class="stack">
+      {{ form.hidden_tag() }}
+      <div class="field"><label>类型</label>{{ form.title_type() }}</div>
+      <div class="field"><label>抬头</label>{{ form.title() }}</div>
+      <div class="field"><label>税号</label>{{ form.tax_id() }}</div>
+      <div class="field"><label>地址</label>{{ form.address() }}</div>
+      <div class="field"><label>电话</label>{{ form.phone() }}</div>
+      <div class="field"><label>开户银行</label>{{ form.bank_name() }}</div>
+      <div class="field"><label>银行账号</label>{{ form.bank_account() }}</div>
+      <label>{{ form.is_default() }} 设为默认</label>
+      {% for field in form %}{% for err in field.errors %}<div class="flash error">{{ err }}</div>{% endfor %}{% endfor %}
+      <button class="btn" type="submit">保存抬头</button>
+    </form>
+  </div>
+  <div class="panel">
+    {% for t in titles %}
+      <div class="row mb-md">
+        <div>
+          <strong>{{ t.title }}</strong>
+          <div class="muted">{{ t.type_label }} {% if t.tax_id %}· {{ t.tax_id }}{% endif %} {% if t.is_default %}· 默认{% endif %}</div>
+        </div>
+        <form method="post" action="{{ url_for('shop.invoice_title_delete', title_id=t.id) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button class="btn ghost" type="submit">删除</button>
+        </form>
+      </div>
+    {% else %}
+      <p class="muted">还没有抬头。</p>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

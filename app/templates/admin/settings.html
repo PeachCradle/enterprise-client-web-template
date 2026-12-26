@@ -1,0 +1,117 @@
+{% extends "admin/base.html" %}
+{% block title %}站点设置 · {{ brand_name }}{% endblock %}
+{% macro input(key, type='text', hint='', wide=false) -%}
+<div class="field {% if wide %}settings-wide{% endif %}">
+  <label for="{{ key }}">{{ fields[key][0] }}</label>
+  <input id="{{ key }}" name="{{ key }}" type="{{ type }}" value="{{ form_settings[key] }}" maxlength="{{ fields[key][1] }}" {% if fields[key][2] %}required{% endif %}>
+  {% if hint %}<p class="settings-hint">{{ hint }}</p>{% endif %}
+</div>
+{%- endmacro %}
+{% block content %}
+<div class="settings-page">
+  <div class="settings-heading">
+    <div>
+      <h1>站点设置</h1>
+      <p class="muted">修改后立即生效。仅超级管理员可以访问，每次更改都会记录到审计日志。</p>
+    </div>
+    <a class="btn ghost sm" href="{{ url_for('shop.index') }}">查看前台</a>
+  </div>
+
+  <form method="post" action="{{ url_for('admin.settings') }}" id="site-settings-form" class="settings-form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="action" value="save">
+
+    <section class="settings-section" aria-labelledby="settings-brand">
+      <div class="settings-intro">
+        <h2 id="settings-brand">品牌与联系方式</h2>
+        <p>用于前台导航、页面标题、页脚和发票。</p>
+      </div>
+      <div class="panel settings-grid">
+        {{ input('site_name') }}
+        {{ input('site_tagline', 'text', '显示在首页顶部和页脚。') }}
+        {{ input('support_email', 'email', '仅展示给客户，系统不会发送邮件。') }}
+        {{ input('footer_copyright', 'text', '可使用 {year} 和 {site_name}，会自动替换为当前年份和网站名称。') }}
+        <div class="field settings-wide">
+          <label for="support_contact">客服联系方式</label>
+          <textarea id="support_contact" name="support_contact" rows="2" maxlength="{{ fields.support_contact[1] }}" placeholder="例如：微信 / Telegram / 服务时间">{{ form_settings.support_contact }}</textarea>
+        </div>
+      </div>
+    </section>
+
+    <section class="settings-section" aria-labelledby="settings-payments">
+      <div class="settings-intro">
+        <h2 id="settings-payments">支付与运行模式</h2>
+        <p>控制客户可以使用的支付方式，至少保留一种。</p>
+      </div>
+      <div class="panel">
+        <div class="settings-mode">
+          <div>
+            <strong>当前运行模式</strong>
+            <p class="settings-hint">由服务器环境变量 DEMO_MODE 控制，不能在后台切换。</p>
+          </div>
+          <span class="settings-badge">{% if demo_mode %}演示模式{% else %}正式收款模式{% endif %}</span>
+        </div>
+        {% for key, title, desc in [
+          ('enable_visa', 'VISA 卡', '银行卡支付；演示模式使用测试卡。'),
+          ('enable_usdt_eth', 'USDT-ETH', '仅支持以太坊网络（ERC20）。'),
+          ('enable_btc', '比特币 BTC', 'Bitcoin 主网转账。')
+        ] %}
+        <label class="settings-toggle" for="{{ key }}">
+          <span><strong>{{ title }}</strong><span class="settings-hint">{{ desc }}</span></span>
+          <input type="checkbox" role="switch" id="{{ key }}" name="{{ key }}" value="true" {% if form_settings[key] == 'true' %}checked{% endif %}>
+        </label>
+        {% endfor %}
+        <div class="settings-grid settings-divider">
+          {{ input('demo_banner_text', 'text', '演示模式下显示在所有页面顶部。', true) }}
+          {{ input('currency_symbol', 'text', '仅改变金额显示符号，不会换算商品价格。') }}
+        </div>
+      </div>
+    </section>
+
+    <section class="settings-section" aria-labelledby="settings-invoice">
+      <div class="settings-intro">
+        <h2 id="settings-invoice">发票销售方</h2>
+        <p>显示在新开具的 PDF 发票中。已开具的发票保持不变。</p>
+      </div>
+      <div class="panel settings-grid">
+        {{ input('invoice_seller_name') }}
+        {{ input('invoice_seller_tax_id') }}
+        {{ input('invoice_seller_address') }}
+        {{ input('invoice_seller_phone') }}
+      </div>
+    </section>
+
+    <section class="settings-section" aria-labelledby="settings-legal">
+      <div class="settings-intro">
+        <h2 id="settings-legal">法律文档</h2>
+        <p>支持标题、列表、引用和加粗等简单 Markdown。HTML 会按纯文本显示。可使用 {site_name} 引用网站名称。</p>
+      </div>
+      <div class="panel settings-legal">
+        {% for key, slug in [('terms_content','terms'), ('privacy_content','privacy'), ('refund_content','refund')] %}
+        <div class="field">
+          <div class="settings-label-row">
+            <label for="{{ key }}">{{ fields[key][0] }}</label>
+            <a href="{{ url_for('site.legal', slug=slug) }}" target="_blank" rel="noopener">查看页面</a>
+          </div>
+          <textarea id="{{ key }}" name="{{ key }}" rows="9" maxlength="{{ fields[key][1] }}" required>{{ form_settings[key] }}</textarea>
+        </div>
+        {% endfor %}
+      </div>
+    </section>
+
+    <div class="settings-actions">
+      <button class="btn" type="submit">保存设置</button>
+    </div>
+  </form>
+
+  <details class="settings-reset">
+    <summary>恢复初始设置</summary>
+    <p class="settings-hint">将所有站点设置恢复为 .env 或系统默认值，当前在后台保存的内容会被覆盖。</p>
+    <form method="post" action="{{ url_for('admin.settings') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="action" value="reset">
+      <button class="btn ghost sm" type="submit">确认恢复初始设置</button>
+    </form>
+  </details>
+</div>
+{% endblock %}

@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}我的发票 · {{ brand_name }}{% endblock %}
+{% block content %}
+<section class="hero"><h1>我的发票</h1><p>开具完成后可在此下载 PDF。</p></section>
+<div class="panel table-wrap">
+  <table class="table">
+    <thead><tr><th>发票号</th><th>订单</th><th>抬头</th><th>状态</th><th></th></tr></thead>
+    <tbody>
+    {% for inv in invoices %}
+      <tr>
+        <td>{{ inv.invoice_no }}</td>
+        <td>{{ inv.order.order_no }}</td>
+        <td>{{ inv.title }}</td>
+        <td><span class="badge">{{ inv.status_label }}</span>{% if inv.reject_reason %}<div class="muted">{{ inv.reject_reason }}</div>{% endif %}</td>
+        <td>{% if inv.status == 'issued' %}<a href="{{ url_for('shop.invoice_download', invoice_id=inv.id) }}">下载</a>{% endif %}</td>
+      </tr>
+    {% else %}
+      <tr><td colspan="5" class="muted">暂无发票申请</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

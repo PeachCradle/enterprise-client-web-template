@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}选购 · {{ brand_name }}{% endblock %}
+{% block content %}
+<section class="hero">
+  <h1>{% if site.site_tagline == '为企业日常采购，留出更多从容。' %}为企业日常采购，<br>留出更多从容。{% elif site.site_tagline %}{{ site.site_tagline }}{% else %}{{ brand_name }}{% endif %}</h1>
+  <p>分类清晰、库存实时{% if enabled_payment_names %}、下单后可选择 {{ enabled_payment_short|join('、') }} 完成支付{% endif %}。</p>
+</section>
+<form class="search" method="get">
+  <input type="search" name="q" value="{{ q }}" placeholder="搜索商品、SKU">
+  {% if active_category %}<input type="hidden" name="category" value="{{ active_category.slug }}">{% endif %}
+  <button class="btn" type="submit">搜索</button>
+</form>
+<div class="segmented" role="navigation" aria-label="商品分类">
+  <div class="segmented-thumb" aria-hidden="true"></div>
+  <a class="chip {% if not active_category %}active{% endif %}" href="{{ url_for('shop.index', q=q) }}">全部</a>
+  {% for c in categories %}
+    <a class="chip {% if active_category and active_category.id == c.id %}active{% endif %}" href="{{ url_for('shop.index', category=c.slug, q=q) }}">{{ c.name }}</a>
+  {% endfor %}
+</div>
+{% if featured %}
+  <h2>常备精选</h2>
+  <div class="grid mb-lg">
+    {% for p in featured %}
+      <a class="card" href="{{ url_for('shop.product_detail', product_id=p.id) }}">
+        <div class="card-media"><img src="{{ p.image_url }}" alt="{{ p.name }}"></div>
+        <div class="body"><h3>{{ p.name }}</h3><div class="price">{{ p.price|money }}</div></div>
+      </a>
+    {% endfor %}
+  </div>
+{% endif %}
+<h2>{% if q %}搜索结果{% elif active_category %}{{ active_category.name }}{% else %}全部商品{% endif %}</h2>
+<div class="grid">
+  {% for p in products %}
+    <a class="card" href="{{ url_for('shop.product_detail', product_id=p.id) }}">
+      <div class="card-media"><img src="{{ p.image_url }}" alt="{{ p.name }}"></div>
+      <div class="body">
+        <div class="muted">{{ p.category.name }}</div>
+        <h3>{{ p.name }}</h3>
+        <div class="row"><span class="price">{{ p.price|money }}</span><span class="muted">库存 {{ p.stock }}{{ p.unit }}</span></div>
+      </div>
+    </a>
+  {% else %}
+    <p class="muted">没有找到相关商品。</p>
+  {% endfor %}
+</div>
+{% if pagination.pages > 1 %}
+  <div class="row my-lg">
+    {% if pagination.has_prev %}<a class="btn ghost" href="{{ url_for('shop.index', page=pagination.prev_num, q=q, category=active_category.slug if active_category else None) }}">上一页</a>{% endif %}
+    <span class="muted">{{ pagination.page }} / {{ pagination.pages }}</span>
+    {% if pagination.has_next %}<a class="btn ghost" href="{{ url_for('shop.index', page=pagination.next_num, q=q, category=active_category.slug if active_category else None) }}">下一页</a>{% endif %}
+  </div>
+{% endif %}
+{% endblock %}

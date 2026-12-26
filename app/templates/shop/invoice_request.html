@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}申请发票 · {{ brand_name }}{% endblock %}
+{% block content %}
+<section class="hero"><h1>申请发票</h1><p>订单 {{ order.order_no }} · {{ order.total_amount|money }}</p></section>
+<div class="notice">开票结果会显示在本页和发票列表中，系统不发送邮件通知。</div>
+<div class="panel narrow-lg">
+  {% if titles %}
+    <form method="post" class="stack">
+      {{ form.hidden_tag() }}
+      <div class="field"><label>选择抬头</label>{{ form.title_id() }}</div>
+      <button class="btn" type="submit">提交申请</button>
+    </form>
+  {% else %}
+    <p>请先保存发票抬头。</p>
+    <a class="btn" href="{{ url_for('shop.invoice_titles') }}">去添加</a>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,41 @@
+{% extends "admin/base.html" %}
+{% block content %}
+<h1>管理员</h1>
+<div class="pay-grid">
+  <div class="panel">
+    <h2>创建管理员</h2>
+    <form method="post" class="stack mt-md">
+      {{ form.hidden_tag() }}
+      <div class="field"><label>姓名</label>{{ form.name() }}</div>
+      <div class="field"><label>邮箱</label>{{ form.email() }}</div>
+      <div class="field"><label>初始密码</label>{{ form.password() }}</div>
+      <div class="field"><label>角色</label>{{ form.role() }}</div>
+      <button class="btn" type="submit">创建账号</button>
+    </form>
+  </div>
+  <div class="panel">
+    <h2>现有管理员</h2>
+    <div class="staff-list mt-md">
+    {% for a in admins %}
+      <div class="row staff-row">
+        <div class="staff-info">
+          <div><strong>{{ a.name }}</strong> <span class="muted">· {{ a.email }}</span></div>
+          <div class="staff-meta">
+            <span class="badge">{{ a.role_label }}</span>
+            <span class="badge {{ 'ok' if a.is_active else 'warn' }}">{{ '正常' if a.is_active else '已停用' }}</span>
+          </div>
+        </div>
+        {% if a.id != current_user.id %}
+        <form method="post" action="{{ url_for('admin.staff_toggle', user_id=a.id) }}" class="inline">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button class="btn ghost sm {{ '' if a.is_active else 'primary-ghost' }}" type="submit">{{ '停用' if a.is_active else '启用' }}</button>
+        </form>
+        {% else %}
+        <span class="muted sm-note">当前账号</span>
+        {% endif %}
+      </div>
+    {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}
