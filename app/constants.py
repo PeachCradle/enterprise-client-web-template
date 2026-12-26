@@ -1,0 +1,103 @@
+"""订单、支付、发票状态与角色规则。"""
+
+ROLE_CUSTOMER = "customer"
+ROLE_ADMIN = "admin"
+ROLE_SUPERADMIN = "superadmin"
+
+ADMIN_ROLES = {ROLE_ADMIN, ROLE_SUPERADMIN}
+
+ROLE_LABELS = {
+    ROLE_CUSTOMER: "客户",
+    ROLE_ADMIN: "运营管理员",
+    ROLE_SUPERADMIN: "超级管理员",
+}
+
+STATUS_PENDING = "pending"
+STATUS_CONFIRMED = "confirmed"
+STATUS_SHIPPING = "shipping"
+STATUS_COMPLETED = "completed"
+STATUS_CANCELLED = "cancelled"
+
+ORDER_STATUS_LABELS = {
+    STATUS_PENDING: "待确认",
+    STATUS_CONFIRMED: "已确认",
+    STATUS_SHIPPING: "配送中",
+    STATUS_COMPLETED: "已完成",
+    STATUS_CANCELLED: "已取消",
+}
+
+ORDER_STATUS_FLOW = [
+    STATUS_PENDING,
+    STATUS_CONFIRMED,
+    STATUS_SHIPPING,
+    STATUS_COMPLETED,
+]
+
+ADMIN_TRANSITIONS = {
+    STATUS_PENDING: {STATUS_CONFIRMED, STATUS_CANCELLED},
+    STATUS_CONFIRMED: {STATUS_SHIPPING, STATUS_CANCELLED},
+    STATUS_SHIPPING: {STATUS_COMPLETED},
+    STATUS_COMPLETED: set(),
+    STATUS_CANCELLED: set(),
+}
+
+CUSTOMER_CANCELABLE = {STATUS_PENDING}
+
+PAY_UNPAID = "unpaid"
+PAY_PAID = "paid"
+PAY_REFUNDED = "refunded"
+PAY_FAILED = "failed"
+PAY_EXPIRED = "expired"
+
+PAYMENT_STATUS_LABELS = {
+    PAY_UNPAID: "未支付",
+    PAY_PAID: "已支付",
+    PAY_REFUNDED: "已退款",
+    PAY_FAILED: "支付失败",
+    PAY_EXPIRED: "已过期",
+}
+
+PROVIDER_USDT = "usdt"
+PROVIDER_BTC = "btc"
+PROVIDER_VISA = "visa"
+
+PROVIDER_LABELS = {
+    PROVIDER_USDT: "USDT (ERC20)",
+    PROVIDER_BTC: "比特币 BTC",
+    PROVIDER_VISA: "VISA 卡",
+}
+
+NETWORK_ERC20 = "erc20"
+NETWORK_BITCOIN = "bitcoin"
+NETWORK_CARD = "card"
+
+NETWORK_LABELS = {
+    NETWORK_ERC20: "以太坊 ERC20",
+    NETWORK_BITCOIN: "Bitcoin 主网",
+    NETWORK_CARD: "银行卡",
+}
+
+USDT_NETWORK_WARNING = "请仅通过以太坊网络（ERC20）转账 USDT。请勿使用波场或其他链，否则资产可能无法到账。"
+
+INVOICE_PERSONAL = "personal"
+INVOICE_COMPANY = "company"
+
+INVOICE_TITLE_LABELS = {
+    INVOICE_PERSONAL: "个人",
+    INVOICE_COMPANY: "企业",
+}
+
+INV_PENDING = "pending"
+INV_ISSUED = "issued"
+INV_REJECTED = "rejected"
+
+INVOICE_STATUS_LABELS = {
+    INV_PENDING: "待审核",
+    INV_ISSUED: "已开具",
+    INV_REJECTED: "已驳回",
+}
+
+STOCK_REASON_ORDER = "order"
+STOCK_REASON_CANCEL = "cancel"
+STOCK_REASON_ADJUST = "adjust"
+STOCK_REASON_RESTOCK = "restock"
