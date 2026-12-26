@@ -71,8 +71,10 @@ def test_dev_secrets_generated_and_persisted(tmp_path, monkeypatch):
     second = (app2.config["SECRET_KEY"], app2.config["FIELD_ENCRYPTION_KEY"], app2.config["PAYMENT_WEBHOOK_SECRET"])
     assert first == second
     assert os.path.exists(path)
-    assert stat.S_IMODE(os.stat(path).st_mode) == 0o600
-    assert stat.S_IMODE(os.stat(app1.instance_path).st_mode) == 0o700
+    # POSIX 权限位仅在 macOS/Linux 上检查（Windows 不支持 0o600/0o700）
+    if os.name != "nt":
+        assert stat.S_IMODE(os.stat(path).st_mode) == 0o600
+        assert stat.S_IMODE(os.stat(app1.instance_path).st_mode) == 0o700
 
 
 def test_production_refuses_missing_or_default_secrets(tmp_path, monkeypatch):
@@ -224,7 +226,8 @@ def test_seed_generates_random_passwords(tmp_path, monkeypatch):
         assert admin.must_change_password
         path = os.path.join(app.instance_path, "demo-credentials.txt")
         assert os.path.exists(path)
-        assert stat.S_IMODE(os.stat(path).st_mode) == 0o600
+        if os.name != "nt":  # POSIX 权限位仅在 macOS/Linux 上检查
+            assert stat.S_IMODE(os.stat(path).st_mode) == 0o600
         text = open(path, encoding="utf-8").read()
         assert "admin@chengxu.com" in text
         os.remove(path)
@@ -395,5 +398,6 @@ def test_admin_cannot_disable_required_2fa(hard_app):
 
 # 14. 文件权限
 def test_instance_permissions(app):
-    mode = stat.S_IMODE(os.stat(app.instance_path).st_mode)
-    assert mode == 0o700
+    if os.name != "nt":  # POSIX 权限位仅在 macOS/Linux 上检查
+        mode = stat.S_IMODE(os.stat(app.instance_path).st_mode)
+        assert mode == 0o700
