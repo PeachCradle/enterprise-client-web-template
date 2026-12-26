@@ -30,9 +30,19 @@
 
 ### macOS / Linux
 
+先获取代码（任选一种方式）：
+
 ```bash
-# 1. 进入项目目录
-cd chengxu-order-template
+# 方式一：通过 Git 克隆
+git clone https://github.com/PeachCradle/enterprise-client-web-template.git
+cd enterprise-client-web-template
+```
+
+方式二：在 GitHub 仓库页面点击 **Code → Download ZIP** 下载并解压，然后进入解压后的目录（目录名通常为 `enterprise-client-web-template-Main-V6`）。
+
+```bash
+# 1. 进入项目目录（换成你实际的项目目录名）
+cd enterprise-client-web-template
 
 # 2. 启动（首次运行会自动创建虚拟环境、安装依赖并写入演示数据）
 chmod +x start.sh
@@ -55,7 +65,8 @@ PIP_INDEX_URL=https://pypi.tuna.tsinghua.edu.cn/simple ./start.sh
 ### Windows（PowerShell）
 
 ```powershell
-cd chengxu-order-template
+# 进入项目目录（换成你实际的项目目录名）
+cd enterprise-client-web-template
 py -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install -r requirements.txt tzdata
