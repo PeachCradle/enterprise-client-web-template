@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}后台登录 · {{ brand_name }}{% endblock %}
+{% block content %}
+<div class="auth-shell">
+  <div class="panel glass-sheet auth-card">
+    <div class="auth-brand">
+      <img class="brand-mark" src="{{ url_for('static', filename='img/logo.svg') }}" alt="">
+      <span>{{ brand_name }} · 企业后台</span>
+    </div>
+    <h1 class="mt-0">企业后台</h1>
+    <p class="muted">仅管理员可进入。</p>
+    <form method="post" class="stack mt-md">
+      {{ form.hidden_tag() }}
+      <div class="field"><label>邮箱</label>{{ form.email() }}</div>
+      <div class="field"><label>密码</label>{{ form.password() }}</div>
+      <button class="btn block" type="submit">登录后台</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% block title %}{{ payment.provider_label }} 支付 · {{ brand_name }}{% endblock %}
+{% block body_attrs %}data-pay-lock{% endblock %}
+{% block content %}
+<section class="hero">
+  <div class="row">
+    <div>
+      <h1>{{ payment.provider_label }}</h1>
+      <p>订单 {{ order.order_no }} · 法币金额 {{ order.total_amount|money }}</p>
+    </div>
+    <button class="btn ghost sm" type="button" data-modal-open="pay-safety-modal">支付安全须知</button>
+  </div>
+</section>
+{% if sandbox_mode %}
+<div class="notice"><strong>测试模式</strong> 当前为演示支付，不会产生真实扣款或链上转账。</div>
+{% else %}
+<div class="notice"><strong>支付确认</strong> 支付结果以支付网关的通知为准，本页不能手动标记为已支付。</div>
+{% endif %}
+<div class="notice">
+  <strong>请在本页完成转账，不要关闭或刷新离开</strong>
+  系统不会发送邮件或短信提醒。到账确认前请一直停留在此页。
+  <ul>
+    {% if payment.method == 'usdt' %}<li>{{ usdt_warning }}</li>{% endif %}
+    <li>请转入精确数量 {{ payment.crypto_amount }} {{ 'USDT' if payment.method == 'usdt' else 'BTC' }}，少转或多转都可能导致无法自动匹配。</li>
+    <li>汇率按 1 {{ 'USDT' if payment.method == 'usdt' else 'BTC' }} = {{ site.currency_symbol }}{{ payment.exchange_rate }} 锁定，过期后需重新发起。</li>
+    <li>仅向页面地址转账，并确认网络为 {{ payment.network_label }}。</li>
+  </ul>
+</div>
+{% set method_key = {'visa':'enable_visa','usdt':'enable_usdt_eth','btc':'enable_btc'}.get(payment.provider) %}
+{% if method_key and site[method_key] != 'true' and payment.status == 'unpaid' %}
+<div class="notice"><strong>该支付方式已停用</strong> 请<a href="{{ url_for('shop.pay_order', order_id=order.id) }}">返回选择其他支付方式</a>。</div>
+{% endif %}
+{% if payment.status == 'expired' %}
+  <div class="flash error">该支付单已过期，请返回重新发起支付。</div>
+  <a class="btn" href="{{ url_for('shop.pay_order', order_id=order.id) }}">重新支付</a>
+{% else %}
+<div class="pay-grid">
+  <div class="panel glass-sheet">
+    <div class="muted">剩余支付时间</div>
+    <div class="countdown-box">
+      <div class="countdown" data-expires="{{ payment.expires_at_iso }}">--:--</div>
+    </div>
+    <div class="notice" data-expired-note hidden>支付已过期，请重新发起，勿再向该地址转账。</div>
+    <div class="muted">应付数量</div>
+    <p class="price mono mt-sm">{{ payment.crypto_amount }} {{ 'USDT' if payment.method == 'usdt' else 'BTC' }}</p>
+    <div class="muted mt-md">收款地址 · {{ payment.network_label }}</div>
+    <div class="address-box">
+      <div class="mono">{{ payment.pay_address }}</div>
+    </div>
+    <button class="btn ghost sm" type="button" data-copy="{{ payment.pay_address }}">复制</button>
+    <p class="muted mt-md">演示环境可点击下方按钮模拟链上到账。真实环境由支付网关在本页确认到账，系统不会发送邮件。</p>
+    {% if self_confirm %}
+    <form method="post" class="mt-md">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button class="btn block" type="submit">模拟链上到账（测试模式）</button>
+    </form>
+    {% else %}
+    <p class="muted">等待支付网关确认到账后，刷新本页或返回订单查看状态。</p>
+    {% endif %}
+  </div>
+  <div class="panel glass-sheet center">
+    <div class="qr-wrap">
+      <img class="qr" src="{{ url_for('shop.pay_crypto_qr', token=payment.checkout_token) }}" alt="收款二维码">
+    </div>
+    <p class="muted">扫码核对地址与网络（{{ payment.network_label }}）</p>
+  </div>
+</div>
+{% endif %}
+
+<div class="modal-backdrop" id="pay-safety-modal" role="dialog" aria-modal="true" aria-labelledby="pay-safety-title" hidden>
+  <div class="modal-sheet">
+    <div class="modal-header">
+      <h3 id="pay-safety-title">支付安全与核对须知</h3>
+      <button class="icon-btn" type="button" data-modal-close aria-label="关闭">✕</button>
+    </div>
+    <div class="modal-body">
+      <p>为保障企业资金安全，本系统不发送邮件或短信支付提醒，全部状态均以当前页面与订单记录为准：</p>
+      <ul>
+        <li><strong>USDT 仅支持以太坊主网（ERC20）</strong>，切勿转入 TRC20、BEP20 或其他链，否则无法自动入账。</li>
+        <li><strong>精确金额转账</strong>：加密货币支付请按页面显示的精确小数位数转账。</li>
+        <li><strong>保留页面</strong>：到账确认前请勿关闭浏览器或刷新离开。</li>
+        <li><strong>VISA 卡安全</strong>：系统仅记录卡品牌与后四位，绝不留存完整卡号或安全码。</li>
+      </ul>
+    </div>
+    <div class="modal-actions">
+      <button class="btn" type="button" data-modal-close>我已了解</button>
+    </div>
+  </div>
+</div>
+{% endblock %}

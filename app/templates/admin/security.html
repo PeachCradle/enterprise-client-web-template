@@ -1,0 +1,45 @@
+{% extends "admin/base.html" %}
+{% block content %}
+<h1>账号安全</h1>
+{% if setup_required %}
+<div class="notice">
+  <strong>需要启用二次验证</strong>
+  系统要求管理员账号启用二次验证。完成绑定前，暂时无法使用后台的其他功能。
+</div>
+{% endif %}
+<div class="panel">
+  <p>当前二次验证：{{ '已启用' if current_user.totp_enabled else '未启用' }}</p>
+  {% if not current_user.totp_enabled %}
+    {% if not provisioning_uri %}
+    <form method="post" class="mb-md">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button class="btn" name="action" value="start" type="submit">生成验证器密钥</button>
+    </form>
+    {% endif %}
+    {% if provisioning_uri %}
+      <p>1. 在手机上打开验证器 App（如 Google Authenticator、Microsoft Authenticator 或 1Password）。</p>
+      <p>2. 选择“扫描二维码”，或手动输入下方密钥（类型选择“基于时间”）。</p>
+      <img class="qr" src="{{ url_for('admin.security_qr') }}" alt="二次验证二维码">
+      <p class="mono">{{ current_user.totp_secret }}</p>
+      <p>3. 输入验证器显示的 6 位验证码并确认。</p>
+      <form method="post" class="stack narrow-sm">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="field"><label>验证码</label><input name="code" inputmode="numeric" autocomplete="one-time-code" required></div>
+        <button class="btn" name="action" value="enable" type="submit">确认启用</button>
+      </form>
+    {% endif %}
+  {% elif require_2fa %}
+    <p class="muted">系统要求管理员保持二次验证开启，因此不能在此关闭。</p>
+  {% else %}
+    <form method="post" class="stack narrow-sm">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="field"><label>当前密码</label><input type="password" name="password" required></div>
+      <button class="btn danger" name="action" value="disable" type="submit">关闭二次验证</button>
+    </form>
+  {% endif %}
+</div>
+<div class="panel mt-md">
+  <h2>修改密码</h2>
+  <p><a href="{{ url_for('admin.force_password') }}">修改登录密码</a></p>
+</div>
+{% endblock %}

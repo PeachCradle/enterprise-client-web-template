@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}我的订单 · {{ brand_name }}{% endblock %}
+{% block content %}
+<section class="hero"><h1>我的订单</h1></section>
+<div class="chips">
+  <a class="chip {% if not status %}active{% endif %}" href="{{ url_for('shop.orders') }}">全部</a>
+  {% for key, label in [('pending','待确认'),('confirmed','已确认'),('shipping','配送中'),('completed','已完成'),('cancelled','已取消')] %}
+    <a class="chip {% if status == key %}active{% endif %}" href="{{ url_for('shop.orders', status=key) }}">{{ label }}</a>
+  {% endfor %}
+</div>
+<div class="panel table-wrap">
+  <table class="table">
+    <thead><tr><th>订单号</th><th>状态</th><th>支付</th><th>金额</th><th>时间</th></tr></thead>
+    <tbody>
+    {% for order in orders %}
+      <tr>
+        <td><a href="{{ url_for('shop.order_detail', order_id=order.id) }}">{{ order.order_no }}</a></td>
+        <td><span class="badge">{{ order.status_label }}</span></td>
+        <td><span class="badge {% if order.payment_status == 'paid' %}ok{% elif order.payment_status == 'unpaid' %}warn{% endif %}">{{ order.payment_status_label }}</span></td>
+        <td>{{ order.total_amount|money }}</td>
+        <td>{{ order.created_at|dt }}</td>
+      </tr>
+    {% else %}
+      <tr><td colspan="5" class="muted">暂无订单</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

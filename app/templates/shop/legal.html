@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}{{ legal_title }} · {{ brand_name }}{% endblock %}
+{% block content %}
+<div class="legal-layout">
+  <header class="legal-header">
+    <p class="legal-eyebrow">{{ brand_name }}</p>
+    <h1>{{ legal_title }}</h1>
+    {% if site.site_tagline %}<p class="muted">{{ site.site_tagline }}</p>{% endif %}
+  </header>
+  <nav class="legal-tabs" aria-label="法律文档">
+    <a href="{{ url_for('site.legal', slug='terms') }}" {% if legal_slug == 'terms' %}class="active" aria-current="page"{% endif %}>服务条款</a>
+    <a href="{{ url_for('site.legal', slug='privacy') }}" {% if legal_slug == 'privacy' %}class="active" aria-current="page"{% endif %}>隐私政策</a>
+    <a href="{{ url_for('site.legal', slug='refund') }}" {% if legal_slug == 'refund' %}class="active" aria-current="page"{% endif %}>退款与售后政策</a>
+  </nav>
+  <article class="panel legal-content">
+    {{ legal_content }}
+  </article>
+</div>
+{% endblock %}

@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block title %}VISA 支付 · {{ brand_name }}{% endblock %}
+{% block body_attrs %}data-pay-lock{% endblock %}
+{% block content %}
+<section class="hero">
+  <div class="row">
+    <div>
+      <h1>VISA 卡支付</h1>
+      <p>订单 {{ order.order_no }} · 应付 {{ order.total_amount|money }}</p>
+    </div>
+    <button class="btn ghost sm" type="button" data-modal-open="pay-safety-modal">支付安全须知</button>
+  </div>
+</section>
+{% if sandbox_mode %}
+<div class="notice"><strong>测试模式</strong> 当前为演示支付，不会产生真实扣款或链上转账。</div>
+{% else %}
+<div class="notice"><strong>支付确认</strong> 支付结果以支付网关的通知为准，本页不能手动标记为已支付。</div>
+{% endif %}
+<div class="notice">
+  <strong>支付提醒</strong>
+  系统不发送邮件回执，支付结果以本页和订单状态为准。请勿关闭页面。
+  <ul>
+    <li>演示环境请使用测试卡 4242 4242 4242 4242，有效期任意未来月份，安全码任意 3 位。</li>
+    <li>系统只保留卡品牌与后四位，不会保存完整卡号或安全码。</li>
+    <li>真实环境将跳转 Stripe 托管收银台，卡资料不会进入本系统。</li>
+  </ul>
+</div>
+{% set method_key = {'visa':'enable_visa','usdt':'enable_usdt_eth','btc':'enable_btc'}.get(payment.provider) %}
+{% if method_key and site[method_key] != 'true' and payment.status == 'unpaid' %}
+<div class="notice"><strong>该支付方式已停用</strong> 请<a href="{{ url_for('shop.pay_order', order_id=order.id) }}">返回选择其他支付方式</a>。</div>
+{% endif %}
+<div class="panel glass-sheet narrow-md">
+  {% if self_confirm %}
+  <form method="post" class="stack" autocomplete="off">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="field"><label>持卡人</label><input name="holder" required></div>
+    <div class="field"><label>卡号</label><input name="card_number" inputmode="numeric" placeholder="4242 4242 4242 4242" required></div>
+    <div class="row">
+      <div class="field flex1"><label>有效期</label><input name="exp" placeholder="MM/YY" required></div>
+      <div class="field flex1"><label>安全码</label><input name="cvc" inputmode="numeric" required></div>
+    </div>
+    <button class="btn block" type="submit">确认支付 {{ order.total_amount|money }}</button>
+  </form>
+  {% else %}
+  <p class="muted">请在支付机构的收银台完成付款。</p>
+  {% endif %}
+</div>
+
+<div class="modal-backdrop" id="pay-safety-modal" role="dialog" aria-modal="true" aria-labelledby="pay-safety-title" hidden>
+  <div class="modal-sheet">
+    <div class="modal-header">
+      <h3 id="pay-safety-title">支付安全与核对须知</h3>
+      <button class="icon-btn" type="button" data-modal-close aria-label="关闭">✕</button>
+    </div>
+    <div class="modal-body">
+      <p>为保障企业资金安全，本系统不发送邮件或短信支付提醒，全部状态均以当前页面与订单记录为准：</p>
+      <ul>
+        <li><strong>USDT 仅支持以太坊主网（ERC20）</strong>，切勿转入 TRC20、BEP20 或其他链，否则无法自动入账。</li>
+        <li><strong>精确金额转账</strong>：加密货币支付请按页面显示的精确小数位数转账。</li>
+        <li><strong>保留页面</strong>：到账确认前请勿关闭浏览器或刷新离开。</li>
+        <li><strong>VISA 卡安全</strong>：系统仅记录卡品牌与后四位，绝不留存完整卡号或安全码。</li>
+      </ul>
+    </div>
+    <div class="modal-actions">
+      <button class="btn" type="button" data-modal-close>我已了解</button>
+    </div>
+  </div>
+</div>
+{% endblock %}

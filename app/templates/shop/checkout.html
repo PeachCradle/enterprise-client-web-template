@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}结算 · {{ brand_name }}{% endblock %}
+{% block content %}
+<section class="hero"><h1>确认订单</h1><p>提交后进入支付页。请在支付完成前保留本流程。</p></section>
+<div class="pay-grid">
+  <div class="panel">
+    <form method="post" class="stack">
+      {{ form.hidden_tag() }}
+      <div class="field"><label>收货人</label>{{ form.recipient_name() }}</div>
+      <div class="field"><label>联系电话</label>{{ form.recipient_phone() }}</div>
+      <div class="field"><label>收货地址</label>{{ form.recipient_address() }}</div>
+      <div class="field"><label>订单备注</label>{{ form.notes(rows=3) }}</div>
+      {% for field in form %}{% for err in field.errors %}<div class="flash error">{{ err }}</div>{% endfor %}{% endfor %}
+      <p class="muted checkout-payments">
+        {% if enabled_payment_names %}可用支付方式：{{ enabled_payment_names|join('、') }}{% else %}当前暂无可用的支付方式，提交订单后请联系客服。{% endif %}
+      </p>
+      <p class="muted checkout-legal">提交订单即表示您已阅读 <a href="{{ url_for('site.legal', slug='terms') }}">服务条款</a>、<a href="{{ url_for('site.legal', slug='privacy') }}">隐私政策</a> 和 <a href="{{ url_for('site.legal', slug='refund') }}">退款与售后政策</a>。</p>
+      <button class="btn block" type="submit">提交订单并去支付</button>
+    </form>
+  </div>
+  <div class="panel">
+    {% for item in items %}
+      <div class="row"><span>{{ item.product.name }} × {{ item.quantity }}</span><span>{{ item.subtotal|money }}</span></div>
+    {% endfor %}
+    <hr class="rule">
+    <div class="row"><strong>应付</strong><strong>{{ total|money }}</strong></div>
+  </div>
+</div>
+{% endblock %}

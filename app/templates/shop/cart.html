@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}购物车 · {{ brand_name }}{% endblock %}
+{% block content %}
+<section class="hero"><h1>购物车</h1><p>确认数量后即可提交订单。</p></section>
+<div class="panel">
+  {% if items %}
+    {% set has_unavailable = items | selectattr('product.is_on_shelf', 'equalto', false) | list %}
+    {% if has_unavailable %}
+      <div class="flash warning">购物车中含有已下架商品，请先移除后再结算。</div>
+    {% endif %}
+    <div class="table-wrap">
+    <table class="table">
+      <thead><tr><th>商品</th><th>单价</th><th>数量</th><th>小计</th><th>操作</th></tr></thead>
+      <tbody>
+      {% for item in items %}
+        {% set unavailable = (not item.product.is_on_shelf) or (not item.product.category) or (not item.product.category.is_active) %}
+        <tr>
+          <td>
+            <div class="cart-name">
+              <span>{{ item.product.name }}</span>
+              {% if unavailable %}<span class="badge warn">已下架</span>{% endif %}
+            </div>
+          </td>
+          <td>{{ item.product.price|money }}</td>
+          <td>
+            <form method="post" action="{{ url_for('shop.cart_update') }}" class="qty">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <input type="hidden" name="product_id" value="{{ item.product_id }}">
+              <input type="number" name="quantity" min="0" max="{{ item.product.stock }}" value="{{ item.quantity }}" {% if unavailable %}disabled{% endif %}>
+              <button class="btn ghost sm" type="submit" {% if unavailable %}disabled{% endif %}>更新</button>
+            </form>
+          </td>
+          <td class="num">{{ item.subtotal|money }}</td>
+          <td>
+            <form method="post" action="{{ url_for('shop.cart_update') }}" class="inline">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <input type="hidden" name="product_id" value="{{ item.product_id }}">
+              <input type="hidden" name="quantity" value="0">
+              <button class="btn ghost sm danger-text" type="submit">移除</button>
+            </form>
+          </td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    </div>
+    <div class="row cart-footer mt-lg">
+      <div class="cart-total">共 {{ count }} 件 · <strong>合计 {{ total|money }}</strong></div>
+      <a class="btn" href="{{ url_for('shop.checkout') }}">去结算</a>
+    </div>
+  {% else %}
+    <div class="empty-state">
+      <p class="muted">购物车还是空的。</p>
+      <a class="btn mt-md" href="{{ url_for('shop.index') }}">去选购商品</a>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

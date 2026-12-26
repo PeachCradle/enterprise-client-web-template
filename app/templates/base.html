@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>{% block title %}{{ brand_name }}{% endblock %}</title>
+  <link rel="icon" href="{{ url_for('static', filename='img/logo.svg') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/apple.css') }}?v=19">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/template.css') }}?v=6.2">
+  <meta name="description" content="{{ site.site_tagline or brand_name }}">
+  <script nonce="{{ csp_nonce }}">
+    (function () {
+      var stored = localStorage.getItem("theme");
+      var dark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+      document.documentElement.setAttribute("data-theme", stored || (dark ? "dark" : "light"));
+    })();
+  </script>
+</head>
+<body {% block body_attrs %}{% endblock %}>
+  <svg class="svg-filters" aria-hidden="true" focusable="false">
+    <defs>
+      <filter id="liquid-glass-lens" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+        <feImage href="{{ url_for('static', filename='img/glass-lens.png') }}" x="0" y="0" width="100%" height="100%" preserveAspectRatio="none" result="lensMap"/>
+        <feGaussianBlur in="SourceGraphic" stdDeviation="3.5" result="frost"/>
+        <feDisplacementMap in="frost" in2="lensMap" scale="46" xChannelSelector="R" yChannelSelector="G"/>
+      </filter>
+    </defs>
+  </svg>
+  {% include "_demo_banner.html" %}
+  <div class="nav-progress" aria-hidden="true"></div>
+  <div class="toast-stack" data-toast-stack aria-live="polite" aria-atomic="true"></div>
+  <header class="nav">
+    <a class="brand" href="{{ url_for('shop.index') }}">
+      <img class="brand-mark" src="{{ url_for('static', filename='img/logo.svg') }}" alt="">
+      <span>{{ brand_name }}</span>
+    </a>
+    <nav class="nav-links">
+      <a class="hide-sm" href="{{ url_for('shop.index') }}">选购</a>
+      {% if current_user.is_authenticated and current_user.is_customer %}
+        <a class="hide-sm" href="{{ url_for('shop.orders') }}">订单</a>
+        <a class="hide-sm" href="{{ url_for('shop.invoices') }}">发票</a>
+        <a href="{{ url_for('shop.cart') }}">购物车{% if cart_count %}<span class="nav-badge">{{ cart_count }}</span>{% endif %}</a>
+        <a class="hide-sm" href="{{ url_for('shop.profile') }}">我的</a>
+      {% elif current_user.is_authenticated and current_user.is_admin %}
+        <a href="{{ url_for('admin.dashboard') }}">后台</a>
+      {% else %}
+        <a href="{{ url_for('shop.login') }}">登录</a>
+      {% endif %}
+      <button class="icon-btn" type="button" data-theme-toggle aria-label="切换外观" title="切换深色/浅色外观">
+        <svg class="icon-svg icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        <svg class="icon-svg icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+      </button>
+    </nav>
+  </header>
+  <main class="wrap">
+    <div class="skeleton-screen" aria-hidden="true">
+      <div class="skeleton-hero"></div>
+      <div class="skeleton-line"></div>
+      <div class="skeleton-grid">
+        <div class="skeleton-card"></div>
+        <div class="skeleton-card"></div>
+        <div class="skeleton-card"></div>
+        <div class="skeleton-card"></div>
+      </div>
+    </div>
+    <div class="page-enter">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for category, message in messages %}
+        <div class="flash {{ category }}">{{ message }}</div>
+      {% endfor %}
+    {% endwith %}
+    {% block content %}{% endblock %}
+    </div>
+  </main>
+  <footer class="footer site-footer">
+    <div class="site-footer-inner">
+      <div class="site-footer-main">
+        <div class="site-footer-brand">
+          <a class="brand" href="{{ url_for('shop.index') }}">
+            <img class="brand-mark" src="{{ url_for('static', filename='img/logo.svg') }}" alt="">
+            <span>{{ brand_name }}</span>
+          </a>
+          {% if site.site_tagline %}<p>{{ site.site_tagline }}</p>{% endif %}
+        </div>
+        <nav class="site-footer-col" aria-label="法律信息">
+          <strong>条款与政策</strong>
+          <a href="{{ url_for('site.legal', slug='terms') }}">服务条款</a>
+          <a href="{{ url_for('site.legal', slug='privacy') }}">隐私政策</a>
+          <a href="{{ url_for('site.legal', slug='refund') }}">退款与售后政策</a>
+        </nav>
+        <div class="site-footer-col site-footer-support">
+          <strong>联系客服</strong>
+          {% if site.support_email %}<a href="mailto:{{ site.support_email }}">{{ site.support_email }}</a>{% endif %}
+          {% if site.support_contact %}<span class="site-contact">{{ site.support_contact }}</span>{% endif %}
+          {% if not site.support_email and not site.support_contact %}<span>暂未提供客服联系方式</span>{% endif %}
+        </div>
+      </div>
+      <div class="site-footer-bottom">
+        <span>{{ footer_copyright }}</span>
+        {% if demo_mode %}<span>演示站点 · 模拟支付</span>{% endif %}
+      </div>
+    </div>
+  </footer>
+  {% if current_user.is_authenticated and current_user.is_customer %}
+  <nav class="tabbar">
+    <a href="{{ url_for('shop.index') }}">选购</a>
+    <a href="{{ url_for('shop.cart') }}">购物车</a>
+    <a href="{{ url_for('shop.orders') }}">订单</a>
+    <a href="{{ url_for('shop.profile') }}">我的</a>
+  </nav>
+  {% endif %}
+  <script src="{{ url_for('static', filename='js/app.js') }}?v=10"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

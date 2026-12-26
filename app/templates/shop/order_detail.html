@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}{{ order.order_no }} · {{ brand_name }}{% endblock %}
+{% block content %}
+<section class="hero">
+  <h1>{{ order.order_no }}</h1>
+  <p>{{ order.status_label }} · {{ order.payment_status_label }} · {{ order.created_at|dt }}</p>
+</section>
+{% if order.payment_status == 'unpaid' and order.status != 'cancelled' %}
+  <div class="notice">
+    <strong>订单尚未支付</strong>
+    系统不会发送催付邮件。请尽快完成支付；加密货币支付请核对 USDT (ERC20) 网络、精确金额与有效期。
+  </div>
+  <p><a class="btn" href="{{ url_for('shop.pay_order', order_id=order.id) }}">去支付</a></p>
+{% endif %}
+<div class="panel">
+  <p>收货人 {{ order.recipient_name }} · {{ order.recipient_phone }}</p>
+  <p class="muted">{{ order.recipient_address }}</p>
+  {% if order.notes %}<p>备注：{{ order.notes }}</p>{% endif %}
+  <div class="table-wrap">
+  <table class="table">
+    {% for item in order.items %}
+      <tr><td>{{ item.product_name }}</td><td>{{ item.quantity }}</td><td>{{ item.subtotal|money }}</td></tr>
+    {% endfor %}
+  </table>
+  </div>
+  <div class="row"><strong>合计</strong><strong>{{ order.total_amount|money }}</strong></div>
+  {% if order.latest_payment %}
+    <p class="muted">支付方式 {{ order.latest_payment.provider_label }} · 凭证 {{ order.latest_payment.reference_id }}</p>
+  {% endif %}
+</div>
+<div class="row">
+  {% if order.status == 'pending' and order.payment_status != 'paid' %}
+    <form method="post" action="{{ url_for('shop.order_cancel', order_id=order.id) }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button class="btn danger" type="submit">取消订单</button>
+    </form>
+  {% endif %}
+  {% if order.payment_status == 'paid' %}
+    {% if order.latest_invoice and order.latest_invoice.status == 'issued' %}
+      <a class="btn" href="{{ url_for('shop.invoice_download', invoice_id=order.latest_invoice.id) }}">下载发票</a>
+    {% elif order.latest_invoice and order.latest_invoice.status == 'pending' %}
+      <span class="badge warn">发票审核中</span>
+    {% else %}
+      <a class="btn secondary" href="{{ url_for('shop.request_order_invoice', order_id=order.id) }}">申请发票</a>
+    {% endif %}
+  {% endif %}
+</div>
+{% endblock %}

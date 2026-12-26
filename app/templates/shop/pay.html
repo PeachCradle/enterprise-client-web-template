@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}选择支付方式 · {{ brand_name }}{% endblock %}
+{% block content %}
+<section class="hero">
+  <div class="row">
+    <div>
+      <h1>选择支付方式</h1>
+      <p>订单 {{ order.order_no }} · 应付 {{ order.total_amount|money }}</p>
+    </div>
+    <button class="btn ghost sm" type="button" data-modal-open="pay-safety-modal">支付安全须知</button>
+  </div>
+</section>
+<div class="notice">
+  <strong>支付提醒</strong>
+  本系统不发送邮件或短信。请在本页完成支付，并留意金额、网络与有效期。
+  <ul>
+    <li>USDT 仅支持以太坊 ERC20，请勿转到其他链。</li>
+    <li>加密货币请按页面显示的精确数量转账。</li>
+    <li>支付完成前请不要关闭页面。</li>
+  </ul>
+</div>
+<form method="post" class="stack">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  {% set first_available = providers|selectattr('configured')|map(attribute='code')|first %}
+  {% for p in providers %}
+    <label class="panel glass-sheet pay-option">
+      <input type="radio" name="provider" value="{{ p.code }}" {% if p.code == first_available %}checked{% endif %} {% if not p.configured %}disabled{% endif %}>
+      <div class="meta">
+        <strong>{{ p.name }}</strong>
+        <div class="muted">{% if p.sandbox %}演示沙箱，无需真实密钥{% elif p.configured %}已配置真实通道{% else %}尚未配置{% endif %}</div>
+        {% if p.code == 'usdt' %}<div class="notice mt-sm">{{ usdt_warning }}</div>{% endif %}
+      </div>
+    </label>
+  {% else %}
+    <div class="notice"><strong>暂无可用的支付方式</strong> 您的订单已保留，请稍后重试或联系客服。</div>
+  {% endfor %}
+  {% if first_available %}
+  <button class="btn" type="submit">继续支付</button>
+  {% else %}
+    {% if providers %}<div class="notice">当前支付方式暂不可用，您的订单已保留，请联系客服。</div>{% endif %}
+    <a class="btn ghost" href="{{ url_for('shop.order_detail', order_id=order.id) }}">返回订单</a>
+  {% endif %}
+</form>
+
+<div class="modal-backdrop" id="pay-safety-modal" role="dialog" aria-modal="true" aria-labelledby="pay-safety-title" hidden>
+  <div class="modal-sheet">
+    <div class="modal-header">
+      <h3 id="pay-safety-title">支付安全与核对须知</h3>
+      <button class="icon-btn" type="button" data-modal-close aria-label="关闭">✕</button>
+    </div>
+    <div class="modal-body">
+      <p>为保障企业资金安全，本系统不发送邮件或短信支付提醒，全部状态均以当前页面与订单记录为准：</p>
+      <ul>
+        <li><strong>USDT 仅支持以太坊主网（ERC20）</strong>，切勿转入 TRC20、BEP20 或其他链，否则无法自动入账。</li>
+        <li><strong>精确金额转账</strong>：加密货币支付请按页面显示的精确小数位数转账。</li>
+        <li><strong>保留页面</strong>：到账确认前请勿关闭浏览器或刷新离开。</li>
+        <li><strong>VISA 卡安全</strong>：系统仅记录卡品牌与后四位，绝不留存完整卡号或安全码。</li>
+      </ul>
+    </div>
+    <div class="modal-actions">
+      <button class="btn" type="button" data-modal-close>我已了解</button>
+    </div>
+  </div>
+</div>
+{% endblock %}
