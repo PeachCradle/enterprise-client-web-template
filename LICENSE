@@ -24,10 +24,9 @@ substantial portions of the Software.
 SaaS 运营或其他直接/间接营利用途），在正式使用前必须向版权方购买
 商业授权。
 
-- 商业授权费：1 USD（一次性，或以版权方最新发布说明为准）
-- 授权获取方式：在仓库公开前，请于此处替换为你的正式联系邮箱或收款链接
-  （Contact / Purchase: <请填写你的联系邮箱或商业授权购买链接>）
-
+- 商业授权费：1 USD（一次性）
+- 授权获取方式：向USDT-ERC20付款(0x3Ee88AB05E7E9e5616D73E4233b94ea61E5ca4ba)
+  
 Any company, enterprise, organization, or individual using this
 Software for commercial purposes (including internal business
 operations, production storefronts, client projects, SaaS, or any
@@ -35,8 +34,7 @@ direct or indirect revenue-generating activity) must obtain a
 Commercial License from the copyright holder prior to commercial use.
 
 - Commercial License Fee: 1 USD
-- How to obtain: <Replace with your contact email or purchase link
-  before making the repository public>
+- How to obtain: Pay to USDT-ERC20 (0x3Ee88AB05E7E9e5616D73E4233b94ea61E5ca4ba) 
 
 未经版权方书面授权，不得将本软件作为模板或独立产品进行转售或再分发。
 Redistribution or resale of this Software as a standalone template or
