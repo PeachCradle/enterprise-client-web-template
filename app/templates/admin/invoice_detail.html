@@ -1,0 +1,24 @@
+{% extends "admin/base.html" %}
+{% block content %}
+<h1>{{ invoice.invoice_no }}</h1>
+<div class="panel">
+  <p>订单 {{ invoice.order.order_no }} · {{ invoice.status_label }}</p>
+  <p>{{ invoice.type_label }} · {{ invoice.title }}</p>
+  <p class="muted">税号 {{ invoice.tax_id or '—' }}</p>
+  <p>金额 {{ invoice.amount|money }}</p>
+  {% if invoice.reject_reason %}<p>驳回原因：{{ invoice.reject_reason }}</p>{% endif %}
+  {% if invoice.status == 'issued' %}
+    <a class="btn" href="{{ url_for('admin.invoice_download', invoice_id=invoice.id) }}">下载 PDF</a>
+  {% endif %}
+</div>
+{% if invoice.status == 'pending' %}
+<div class="panel">
+  <form method="post" class="stack">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button class="btn" name="action" value="issue" type="submit">开具发票</button>
+    <div class="field"><label>驳回原因</label>{{ form.reject_reason() }}</div>
+    <button class="btn danger" name="action" value="reject" type="submit">驳回</button>
+  </form>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,15 @@
+{% extends "admin/base.html" %}
+{% block content %}
+<h1>编辑分类</h1>
+<div class="panel narrow-lg">
+  <form method="post" class="stack">
+    {{ form.hidden_tag() }}
+    <div class="field"><label>名称</label>{{ form.name() }}</div>
+    <div class="field"><label>标识</label>{{ form.slug() }}</div>
+    <div class="field"><label>说明</label>{{ form.description() }}</div>
+    <div class="field"><label>排序</label>{{ form.sort_order() }}</div>
+    <label>{{ form.is_active() }} 启用</label>
+    <button class="btn" type="submit">保存</button>
+  </form>
+</div>
+{% endblock %}

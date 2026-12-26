@@ -1,0 +1,17 @@
+{% extends "admin/base.html" %}
+{% block content %}
+<h1>{{ customer.name }}</h1>
+<p class="muted">{{ customer.email }} · {{ customer.company }} · {{ customer.phone }}</p>
+<form method="post" action="{{ url_for('admin.customer_toggle', user_id=customer.id) }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <button class="btn ghost" type="submit">{{ '停用账号' if customer.is_active else '恢复账号' }}</button>
+</form>
+<div class="panel mt-md">
+  <h2>最近订单</h2>
+  {% for o in orders %}
+    <div class="row"><a href="{{ url_for('admin.order_detail', order_id=o.id) }}">{{ o.order_no }}</a><span>{{ o.status_label }} · {{ o.total_amount|money }}</span></div>
+  {% else %}
+    <p class="muted">暂无订单</p>
+  {% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,47 @@
+{% extends "admin/base.html" %}
+{% block content %}
+<h1>{{ order.order_no }}</h1>
+<p>{{ order.user.name }} · {{ order.status_label }} · {{ order.payment_status_label }}</p>
+<div class="panel">
+  <p>{{ order.recipient_name }} {{ order.recipient_phone }}</p>
+  <p class="muted">{{ order.recipient_address }}</p>
+  <div class="table-wrap">
+  <table class="table">
+    {% for item in order.items %}
+      <tr><td>{{ item.product_name }}</td><td>{{ item.sku }}</td><td>{{ item.quantity }}</td><td>{{ item.subtotal|money }}</td></tr>
+    {% endfor %}
+  </table>
+  </div>
+  <strong>合计 {{ order.total_amount|money }}</strong>
+</div>
+{% if order.latest_payment %}
+<div class="panel">
+  <h2>支付信息</h2>
+  <p>方式 {{ order.latest_payment.provider_label }} · 网络 {{ order.latest_payment.network_label }}</p>
+  <p>状态 {{ order.latest_payment.status_label }}</p>
+  <p class="mono">交易哈希 / 扣款编号：{{ order.latest_payment.reference_id }}</p>
+  {% if order.latest_payment.card_last4 %}<p>卡号后四位 {{ order.latest_payment.card_last4 }}</p>{% endif %}
+  {% if order.latest_payment.pay_address %}<p class="mono">地址 {{ order.latest_payment.pay_address }}</p>{% endif %}
+</div>
+{% endif %}
+{% if allowed %}
+<div class="panel">
+  <form method="post" class="stack">
+    {{ form.hidden_tag() }}
+    <div class="field"><label>更新状态</label>{{ form.status() }}</div>
+    <div class="field"><label>取消原因</label>{{ form.cancel_reason() }}</div>
+    <button class="btn" type="submit">保存状态</button>
+  </form>
+</div>
+{% endif %}
+{% if order.payment_status == 'paid' %}
+<div class="panel">
+  <h2>退款</h2>
+  <form method="post" action="{{ url_for('admin.order_refund', order_id=order.id) }}" class="stack">
+    {{ refund_form.hidden_tag() }}
+    <div class="field"><label>退款原因</label>{{ refund_form.reason() }}</div>
+    <button class="btn danger" type="submit">确认退款</button>
+  </form>
+</div>
+{% endif %}
+{% endblock %}

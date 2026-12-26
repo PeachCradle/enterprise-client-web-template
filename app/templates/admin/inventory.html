@@ -1,0 +1,47 @@
+{% extends "admin/base.html" %}
+{% block content %}
+<h1>库存</h1>
+<form class="search" method="get">
+  <input name="q" value="{{ q }}" placeholder="搜索商品">
+  <label class="check-inline"><input type="checkbox" name="low" value="1" {% if low %}checked{% endif %}> 仅看低库存</label>
+  <button class="btn" type="submit">筛选</button>
+</form>
+<p class="muted">「设为」把库存直接改成输入的数量；「增减」在现有库存上增加（正数）或减少（负数）输入的数量。</p>
+<div class="panel table-wrap">
+  <table class="table">
+    <thead><tr><th>商品</th><th>库存</th><th>阈值</th><th>调整</th></tr></thead>
+    <tbody>
+    {% for p in products %}
+      <tr>
+        <td>{{ p.name }} {% if p.is_low_stock %}<span class="badge warn">偏低</span>{% endif %}</td>
+        <td>{{ p.stock }} {{ p.unit }}</td>
+        <td>{{ p.low_stock_threshold }}</td>
+        <td>
+          <form method="post" action="{{ url_for('admin.inventory_adjust', product_id=p.id) }}" class="qty stock-adjust" data-stock="{{ p.stock }}" data-unit="{{ p.unit }}">
+            {{ form.hidden_tag() }}
+            <select name="mode" aria-label="调整方式">
+              <option value="set" selected>设为</option>
+              <option value="delta">增减</option>
+            </select>
+            <input type="number" name="delta" value="{{ p.stock }}" min="0" aria-label="库存数量" data-stock-input>
+            <span class="muted stock-preview" data-stock-preview aria-live="polite">→ {{ p.stock }} {{ p.unit }}</span>
+            <input type="text" name="note" placeholder="备注">
+            <button class="btn ghost" type="submit">调整</button>
+          </form>
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+<div class="panel">
+  <h2>最近流水</h2>
+  <div class="table-wrap">
+  <table class="table">
+    {% for m in movements %}
+      <tr><td>{{ m.created_at|dt }}</td><td>{{ m.product.name }}</td><td>{{ m.delta }}</td><td>{{ m.stock_after }}</td><td>{{ m.note }}</td></tr>
+    {% endfor %}
+  </table>
+  </div>
+</div>
+{% endblock %}

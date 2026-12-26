@@ -1,0 +1,29 @@
+{% extends "admin/base.html" %}
+{% block content %}
+<h1>客户</h1>
+<form class="search" method="get"><input name="q" value="{{ q }}" placeholder="姓名 / 邮箱 / 公司"><button class="btn" type="submit">搜索</button></form>
+<div class="panel table-wrap">
+  <table class="table">
+    <thead><tr><th>姓名</th><th>公司</th><th>邮箱</th><th>状态</th></tr></thead>
+    <tbody>
+    {% for c in customers %}
+      <tr>
+        <td><a href="{{ url_for('admin.customer_detail', user_id=c.id) }}">{{ c.name }}</a></td>
+        <td>{{ c.company or '—' }}</td>
+        <td>{{ c.email }}</td>
+        <td>{{ '正常' if c.is_active else '停用' }}</td>
+      </tr>
+    {% else %}
+      <tr><td colspan="4" class="empty-cell muted">暂无客户</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% if pagination.pages > 1 %}
+<nav class="pager" aria-label="分页导航">
+  {% if pagination.has_prev %}<a class="btn ghost sm" href="{{ url_for('admin.customers', page=pagination.prev_num, q=q) }}">上一页</a>{% else %}<span class="btn ghost sm is-disabled">上一页</span>{% endif %}
+  <span class="pager-info">第 {{ pagination.page }} / {{ pagination.pages }} 页（共 {{ pagination.total }} 位）</span>
+  {% if pagination.has_next %}<a class="btn ghost sm" href="{{ url_for('admin.customers', page=pagination.next_num, q=q) }}">下一页</a>{% else %}<span class="btn ghost sm is-disabled">下一页</span>{% endif %}
+</nav>
+{% endif %}
+{% endblock %}

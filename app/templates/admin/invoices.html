@@ -1,0 +1,26 @@
+{% extends "admin/base.html" %}
+{% block content %}
+<h1>发票</h1>
+<div class="chips">
+  <a class="chip {% if not status %}active{% endif %}" href="{{ url_for('admin.invoices') }}">全部</a>
+  <a class="chip {% if status=='pending' %}active{% endif %}" href="{{ url_for('admin.invoices', status='pending') }}">待审核</a>
+  <a class="chip {% if status=='issued' %}active{% endif %}" href="{{ url_for('admin.invoices', status='issued') }}">已开具</a>
+  <a class="chip {% if status=='rejected' %}active{% endif %}" href="{{ url_for('admin.invoices', status='rejected') }}">已驳回</a>
+</div>
+<div class="panel table-wrap">
+  <table class="table">
+    <thead><tr><th>发票号</th><th>客户</th><th>抬头</th><th>金额</th><th>状态</th></tr></thead>
+    <tbody>
+    {% for inv in invoices %}
+      <tr>
+        <td><a href="{{ url_for('admin.invoice_detail', invoice_id=inv.id) }}">{{ inv.invoice_no }}</a></td>
+        <td>{{ inv.user.name }}</td>
+        <td>{{ inv.title }}</td>
+        <td>{{ inv.amount|money }}</td>
+        <td>{{ inv.status_label }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}
