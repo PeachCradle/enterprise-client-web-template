@@ -14,13 +14,13 @@ def serve(host: str, port: int) -> None:
         from werkzeug.serving import WSGIRequestHandler, run_simple
 
         class QuietHandler(WSGIRequestHandler):
-            server_version = "chengxu"
+            server_version = "enterprise-client-web-template"
             sys_version = ""
 
         run_simple(host, port, app, request_handler=QuietHandler)
         return
     print(f" * Serving with waitress on http://{host}:{port}")
-    waitress_serve(app, host=host, port=port, ident="chengxu", threads=8)
+    waitress_serve(app, host=host, port=port, ident="enterprise-client-web-template", threads=8)
 
 
 if __name__ == "__main__":
