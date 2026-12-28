@@ -17,6 +17,7 @@
     <a class="chip {% if active_category and active_category.id == c.id %}active{% endif %}" href="{{ url_for('shop.index', category=c.slug, q=q) }}">{{ c.name }}</a>
   {% endfor %}
 </div>
+{{ render_slot('home.hero') }}
 {% if featured %}
   <h2>常备精选</h2>
   <div class="grid mb-lg">
@@ -28,6 +29,7 @@
     {% endfor %}
   </div>
 {% endif %}
+{{ render_slot('home.after_featured') }}
 <h2>{% if q %}搜索结果{% elif active_category %}{{ active_category.name }}{% else %}全部商品{% endif %}</h2>
 <div class="grid">
   {% for p in products %}

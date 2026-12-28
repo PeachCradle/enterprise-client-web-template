@@ -1,0 +1,22 @@
+{% extends "admin/base.html" %}
+{% block content %}
+<h1>客户等级</h1>
+<div class="panel">
+  <form method="post" class="stack">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="field"><label>名称</label><input name="name" required></div>
+    <div class="field"><label>折扣百分比</label><input name="discount_percent" value="0"></div>
+    <div class="field"><label>最低消费</label><input name="min_spend" value="0"></div>
+    <button class="btn" type="submit">创建等级</button>
+  </form>
+</div>
+<div class="panel">
+  {% for t in tiers %}<div>{{ t.name }} · {{ t.discount_percent }}%</div>{% endfor %}
+  <form method="post" action="{{ url_for('admin_v7.tier_assign') }}" class="stack mt-md">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <select name="user_id">{% for c in customers %}<option value="{{ c.id }}">{{ c.name }}</option>{% endfor %}</select>
+    <select name="tier_id">{% for t in tiers %}<option value="{{ t.id }}">{{ t.name }}</option>{% endfor %}</select>
+    <button class="btn" type="submit">分配等级</button>
+  </form>
+</div>
+{% endblock %}

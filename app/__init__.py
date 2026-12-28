@@ -1,4 +1,4 @@
-"""澄序采购 — 企业下单系统应用工厂。"""
+"""采购程序控制板 — 企业下单系统应用工厂。"""
 from __future__ import annotations
 
 import os
@@ -89,13 +89,20 @@ def create_app(config_object: type | None = None, instance_path: str | None = No
 
     from app.admin import admin_bp
     from app.shop import shop_bp
+    from app.admin_v7 import admin_v7_bp
+    from app.shop_v7 import shop_v7_bp
+    from app.api.v1 import api_bp
 
     app.register_blueprint(shop_bp)
+    app.register_blueprint(shop_v7_bp)
     app.register_blueprint(admin_bp, url_prefix="/admin")
+    app.register_blueprint(admin_v7_bp, url_prefix="/admin")
     from app.site_routes import site_bp
 
     app.register_blueprint(site_bp)
+    app.register_blueprint(api_bp)
     csrf.exempt(app.view_functions["shop.pay_webhook"])
+    csrf.exempt(api_bp)
 
     @app.before_request
     def set_csp_nonce():
@@ -124,11 +131,32 @@ def create_app(config_object: type | None = None, instance_path: str | None = No
             return None
         if user is None or int(user.session_version or 1) != version_num:
             return None
+        try:
+            from app.sessions import current_revoked
+
+            if current_revoked():
+                return None
+        except Exception:
+            app.logger.debug("session revoke check skipped", exc_info=True)
         return user
 
     @app.before_request
     def enforce_account_hardening():
+        from app.ip_policy import enforce_ip_policy
+
+        blocked = enforce_ip_policy()
+        if blocked is not None:
+            return blocked
         return _enforce_account_hardening()
+
+    @app.before_request
+    def touch_device_session():
+        from app.sessions import touch_current
+
+        try:
+            touch_current()
+        except Exception:
+            db.session.rollback()
 
     @app.context_processor
     def inject_globals():
@@ -150,6 +178,10 @@ def create_app(config_object: type | None = None, instance_path: str | None = No
             "enabled_payment_names": [PROVIDER_LABELS[c] for c in enabled_payment_methods()],
             "enabled_payment_short": [{"usdt": "USDT (ERC20)", "btc": "BTC", "visa": "VISA"}[c] for c in enabled_payment_methods()],
             "now_year": year,
+            "features": __import__("app.features", fromlist=["all_flags"]).all_flags(),
+            "plugin_admin_menu": app.extensions.get("plugin_admin_menu", []),
+            "render_slot": __import__("app.slots", fromlist=["render_slot"]).render_slot,
+            "theme_css_url": "/theme.css",
         }
 
     @app.template_filter("money")
@@ -260,14 +292,31 @@ def create_app(config_object: type | None = None, instance_path: str | None = No
         db.session.commit()
         click.echo("超级管理员已创建。首次登录后台时请绑定二次验证。")
 
+    from app.cli_v7 import register_cli
+
+    register_cli(app)
+
     with app.app_context():
+        from app.features import init_flags
+        from app.rbac import seed_system_roles
+        from app.schema import ensure_v7_schema
         from app.site_settings import init_site_settings
+        from app.theme import ensure_theme_defaults
 
         db.create_all()
         _ensure_sqlite_columns()
+        ensure_v7_schema()
         init_site_settings()
+        init_flags()
+        seed_system_roles()
+        ensure_theme_defaults()
         _flag_default_passwords()
         harden_instance_permissions(app)
+        from app.features import is_enabled
+        from app.plugins import load_plugins
+
+        if is_enabled("plugins"):
+            load_plugins(app)
 
     if str(app.config.get("PAYMENT_MODE", "sandbox")).lower() == "live":
         from app.payments.registry import live_config_problems

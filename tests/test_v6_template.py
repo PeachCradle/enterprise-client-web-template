@@ -130,7 +130,7 @@ def payment_request_context(request, monkeypatch):
 def test_settings_seeded_with_defaults(app):
     rows = {r.key: r.value for r in SiteSetting.query.all()}
     assert set(rows) == set(BASE_DEFAULTS)
-    assert rows["site_name"] == "澄序采购"
+    assert rows["site_name"] == "采购程序控制板"
     assert "一、服务说明" in rows["terms_content"]
     assert rows["privacy_content"] and rows["refund_content"]
 
@@ -167,7 +167,7 @@ def test_settings_requires_superadmin(client, role, expected):
     assert client.get("/admin/settings").status_code == expected
     resp = client.post("/admin/settings", data={"site_name": "越权修改"})
     assert resp.status_code == expected
-    assert get_settings()["site_name"] == "澄序采购"
+    assert get_settings()["site_name"] == "采购程序控制板"
     if role == "admin":
         assert 'href="/admin/settings"' not in client.get("/admin/").get_data(as_text=True)
 
@@ -190,7 +190,7 @@ def test_superadmin_saves_and_audits_each_change(client):
     assert {log.target for log in logs} == {"site_name", "support_email", "terms_content"}
     assert all(log.actor_email == "admin@chengxu.com" for log in logs)
     detail = json.loads(next(log.detail for log in logs if log.target == "site_name"))
-    assert detail == {"old": "澄序采购", "new": "青禾办公"}
+    assert detail == {"old": "采购程序控制板", "new": "青禾办公"}
 
     client.post("/admin/settings", data=settings_form())
     assert AuditLog.query.filter_by(action="site_settings.update").count() == 3
@@ -201,7 +201,7 @@ def test_settings_reset_restores_defaults(client):
     save_settings({"site_name": "临时名称", "enable_btc": "false"})
     resp = client.post("/admin/settings", data={"action": "reset"})
     assert resp.status_code == 302
-    assert get_settings()["site_name"] == "澄序采购"
+    assert get_settings()["site_name"] == "采购程序控制板"
     assert get_settings()["enable_btc"] == "true"
 
 
@@ -267,7 +267,7 @@ def test_dynamic_site_name_across_pages(client):
     for path in paths:
         html = client.get(path).get_data(as_text=True)
         assert "<title>" in html and "青禾办公" in html.split("</title>")[0], path
-        assert "澄序采购" not in html, path
+        assert "采购程序控制板" not in html, path
     home = client.get("/").get_data(as_text=True)
     for text in ("让采购更简单", "help@example.org", "微信：qinghe", "版权所有", "$18.00"):
         assert text in home
@@ -281,7 +281,7 @@ def test_dynamic_site_name_across_pages(client):
     for path in ("/admin/", "/admin/settings"):
         html = admin_client.get(path).get_data(as_text=True)
         assert "青禾办公" in html
-        assert "澄序采购" not in html
+        assert "采购程序控制板" not in html
 
 
 def test_dynamic_pdf_invoice(app, monkeypatch):
@@ -324,7 +324,7 @@ def test_dynamic_pdf_invoice(app, monkeypatch):
     assert "青禾办公有限公司" in text
     assert "help@example.org" in text
     assert "$18.00" in text
-    assert "澄序采购" not in text
+    assert "采购程序控制板" not in text
     pdf = Path(app.instance_path) / "invoices" / invoice.pdf_filename
     assert pdf.read_bytes().startswith(b"%PDF")
 

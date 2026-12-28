@@ -58,7 +58,7 @@ def _truthy(name: str, default: str = "0") -> bool:
 
 
 class Config:
-    BRAND_NAME = os.environ.get("SITE_NAME", "").strip() or os.environ.get("BRAND_NAME", "").strip() or "澄序采购"
+    BRAND_NAME = os.environ.get("SITE_NAME", "").strip() or os.environ.get("BRAND_NAME", "").strip() or "采购程序控制板"
     APP_TIMEZONE = os.environ.get("APP_TIMEZONE", "").strip() or "Asia/Shanghai"
     SECRET_KEY = os.environ.get("SECRET_KEY", "")  # 留空时由 app.secrets_store 生成或在生产环境拒绝启动
     FIELD_ENCRYPTION_KEY = os.environ.get("FIELD_ENCRYPTION_KEY", "")
@@ -106,7 +106,10 @@ class Config:
     STRIPE_SECRET_KEY = os.environ.get("STRIPE_SECRET_KEY", "")
     STRIPE_PUBLISHABLE_KEY = os.environ.get("STRIPE_PUBLISHABLE_KEY", "")
 
-    INVOICE_SELLER_NAME = os.environ.get("INVOICE_SELLER_NAME", "澄序采购科技有限公司")
+    INVOICE_SELLER_NAME = os.environ.get("INVOICE_SELLER_NAME", "采购程序控制板科技有限公司")
+    EMAIL_NOTIFICATIONS = False
+    PLUGIN_DIR = os.environ.get("PLUGIN_DIR", "").strip()
+    FOUR_EYES_REFUND_THRESHOLD = os.environ.get("FOUR_EYES_REFUND_THRESHOLD", "5000")
     INVOICE_SELLER_TAX_ID = os.environ.get("INVOICE_SELLER_TAX_ID", "91310000MA1FL0CX88")
     INVOICE_SELLER_ADDRESS = os.environ.get("INVOICE_SELLER_ADDRESS", "上海市浦东新区世纪大道 1 号")
     INVOICE_SELLER_PHONE = os.environ.get("INVOICE_SELLER_PHONE", "021-58880000")

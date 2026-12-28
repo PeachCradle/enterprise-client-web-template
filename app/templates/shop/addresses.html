@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}地址簿 · {{ brand_name }}{% endblock %}
+{% block content %}
+<section class="hero"><h1>收货地址</h1></section>
+<div class="panel">
+  <form method="post" class="stack">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="field"><label>收货人</label><input name="recipient_name" required></div>
+    <div class="field"><label>电话</label><input name="phone" required></div>
+    <div class="field"><label>地址</label><input name="address" required></div>
+    <label><input type="checkbox" name="is_default" value="1"> 设为默认</label>
+    <button class="btn" type="submit">保存</button>
+  </form>
+</div>
+<div class="panel">
+  {% for row in addresses %}<div>{{ row.recipient_name }} · {{ row.phone }} · {{ row.address }}{% if row.is_default %} · 默认{% endif %}</div>{% else %}<p class="muted">暂无地址</p>{% endfor %}
+</div>
+{% endblock %}

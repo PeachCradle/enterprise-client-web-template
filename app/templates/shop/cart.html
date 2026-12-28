@@ -3,7 +3,7 @@
 {% block content %}
 <section class="hero"><h1>购物车</h1><p>确认数量后即可提交订单。</p></section>
 <div class="panel">
-  {% if items %}
+  {% if items or sku_items %}
     {% set has_unavailable = items | selectattr('product.is_on_shelf', 'equalto', false) | list %}
     {% if has_unavailable %}
       <div class="flash warning">购物车中含有已下架商品，请先移除后再结算。</div>
@@ -39,6 +39,15 @@
               <button class="btn ghost sm danger-text" type="submit">移除</button>
             </form>
           </td>
+        </tr>
+      {% endfor %}
+      {% for row in sku_items or [] %}
+        <tr>
+          <td>{{ row.name }}</td>
+          <td>{{ row.price|money }}</td>
+          <td>{{ row.quantity }}</td>
+          <td class="num">{{ row.subtotal|money }}</td>
+          <td></td>
         </tr>
       {% endfor %}
       </tbody>

@@ -160,7 +160,7 @@ def demo_credentials_path() -> str:
 def write_demo_credentials(credentials: list[tuple[str, str, str]]) -> str:
     path = demo_credentials_path()
     lines = [
-        "澄序采购 · 演示账号密码（首次初始化时随机生成，仅保存在本文件）",
+        "采购程序控制板 · 演示账号密码（首次初始化时随机生成，仅保存在本文件）",
         "请妥善保管，不要分享。管理员首次登录后需要修改密码并绑定二次验证。",
         "",
     ]

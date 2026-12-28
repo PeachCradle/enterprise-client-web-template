@@ -148,7 +148,7 @@ def products():
     q = (request.args.get("q") or "").strip()
     shelf = request.args.get("shelf") or ""
     page = request.args.get("page", 1, type=int)
-    query = Product.query.join(Category)
+    query = Product.query.join(Category).filter(Product.deleted_at.is_(None))
     if q:
         like = f"%{q}%"
         query = query.filter(or_(Product.name.ilike(like), Product.sku.ilike(like)))
@@ -285,7 +285,7 @@ def categories():
             return redirect(url_for("admin.categories"))
     elif request.method == "POST":
         _flash_form_errors(form)
-    items = Category.query.order_by(Category.sort_order, Category.id).all()
+    items = Category.query.filter(Category.deleted_at.is_(None)).order_by(Category.sort_order, Category.id).all()
     return render_template("admin/categories.html", form=form, categories=items)
 
 
@@ -322,12 +322,20 @@ def category_delete(category_id: int):
     category = db.session.get(Category, category_id)
     if not category:
         abort(404)
-    if category.products.count():
+    live_products = category.products.filter(Product.deleted_at.is_(None)).count()
+    if live_products:
         flash("该分类下仍有商品，无法删除。", "error")
     else:
-        db.session.delete(category)
-        db.session.commit()
-        flash("分类已删除。", "success")
+        from app.features import is_enabled
+        from app.recycle import soft_delete_category
+
+        if is_enabled("recycle_bin"):
+            soft_delete_category(category)
+            flash("分类已移入回收站。", "success")
+        else:
+            db.session.delete(category)
+            db.session.commit()
+            flash("分类已删除。", "success")
     return redirect(url_for("admin.categories"))
 
 
@@ -403,11 +411,22 @@ def order_refund(order_id: int):
     form = RefundForm()
     if form.validate_on_submit():
         try:
-            refund_payment(order, current_user, form.reason.data)
-            audit("refund", "管理员退款", actor=current_user, target=order.order_no)
-            db.session.commit()
-            flash("退款已完成。", "success")
-        except (ServiceError, NotImplementedError) as exc:
+            from app.approvals import enqueue, needs_refund_approval
+
+            if needs_refund_approval(order.total_amount):
+                enqueue(
+                    "refund_large",
+                    current_user,
+                    order.order_no,
+                    {"order_id": order.id, "reason": form.reason.data},
+                )
+                flash("大额退款已提交四眼审批，需另一位管理员批准后才会执行。", "warning")
+            else:
+                refund_payment(order, current_user, form.reason.data)
+                audit("refund", "管理员退款", actor=current_user, target=order.order_no)
+                db.session.commit()
+                flash("退款已完成。", "success")
+        except (ServiceError, NotImplementedError, ValueError) as exc:
             flash(str(exc), "error")
     else:
         flash("请填写退款原因。", "error")

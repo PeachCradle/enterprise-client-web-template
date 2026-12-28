@@ -1,0 +1,23 @@
+{% extends "admin/base.html" %}
+{% block content %}
+<h1>优惠券</h1>
+<div class="panel">
+  <form method="post" class="stack">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="field"><label>代码</label><input name="code" required></div>
+    <div class="field"><label>类型</label><select name="kind"><option value="fixed">固定金额</option><option value="percent">百分比</option></select></div>
+    <div class="field"><label>金额 / 折扣</label><input name="amount" required></div>
+    <div class="field"><label>最低消费</label><input name="min_spend" value="0"></div>
+    <div class="field"><label>总次数上限（0 不限）</label><input name="max_uses" value="0"></div>
+    <div class="field"><label>每人上限</label><input name="per_user_limit" value="1"></div>
+    <button class="btn" type="submit">创建</button>
+  </form>
+</div>
+<div class="panel">
+  {% for c in coupons %}
+    <div class="row"><span>{{ c.code }} · {{ c.kind }} · {{ c.amount }}</span>
+      <form method="post" action="{{ url_for('admin_v7.coupon_delete', coupon_id=c.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn ghost sm" type="submit">删除</button></form>
+    </div>
+  {% else %}<p class="muted">暂无优惠券</p>{% endfor %}
+</div>
+{% endblock %}

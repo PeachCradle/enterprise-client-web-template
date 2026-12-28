@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}批量下单 · {{ brand_name }}{% endblock %}
+{% block content %}
+<section class="hero"><h1>CSV 批量下单</h1><p>每行格式：sku,qty。可先预览再加入购物车。</p></section>
+<div class="panel">
+  <form method="post" enctype="multipart/form-data" class="stack">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <textarea name="csv_text" rows="8" placeholder="NOTE-1,2">{{ csv_text }}</textarea>
+    <input type="file" name="csv_file" accept=".csv,text/csv">
+    <button class="btn ghost" name="action" value="preview" type="submit">预览</button>
+    <button class="btn" name="action" value="apply" type="submit">加入购物车</button>
+  </form>
+</div>
+{% if preview %}
+<div class="panel">
+  {% for err in preview.errors %}<div class="flash error">{{ err }}</div>{% endfor %}
+  {% for row in preview.rows %}<div>{{ row.sku }} × {{ row.qty }}</div>{% endfor %}
+</div>
+{% endif %}
+{% endblock %}

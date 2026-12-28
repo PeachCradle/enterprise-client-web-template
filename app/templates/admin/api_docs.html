@@ -1,0 +1,22 @@
+{% extends "admin/base.html" %}
+{% block content %}
+<h1>API 文档与调试台</h1>
+<p class="muted">OpenAPI 3.1：<a href="{{ url_for('api_v1.openapi') }}">/api/v1/openapi.json</a></p>
+<div class="panel">
+  <div class="field"><label>API Key</label><input data-api-key placeholder="v7_..."></div>
+  <div class="field"><label>路径</label><input data-api-path value="/api/v1/products"></div>
+  <button class="btn" type="button" data-api-run>发送 GET</button>
+  <pre class="mono" data-api-out></pre>
+</div>
+{% endblock %}
+{% block scripts %}
+<script nonce="{{ csp_nonce }}">
+document.querySelector("[data-api-run]")?.addEventListener("click", async () => {
+  const key = document.querySelector("[data-api-key]").value;
+  const path = document.querySelector("[data-api-path]").value;
+  const out = document.querySelector("[data-api-out]");
+  const resp = await fetch(path, { headers: { "X-API-Key": key } });
+  out.textContent = await resp.text();
+});
+</script>
+{% endblock %}

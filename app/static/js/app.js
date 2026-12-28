@@ -367,4 +367,82 @@
       event.returnValue = "";
     }
   });
+
+  /* ---- Command Palette (Ctrl/Cmd + K) ---- */
+  const palette = document.querySelector("[data-cmdk]");
+  const paletteInput = document.querySelector("[data-cmdk-input]");
+  const paletteList = document.querySelector("[data-cmdk-list]");
+  let paletteIndex = 0;
+  let paletteItems = [];
+
+  function closePalette() {
+    if (!palette) return;
+    palette.hidden = true;
+  }
+
+  function openPalette() {
+    if (!palette || !paletteInput) return;
+    palette.hidden = false;
+    paletteInput.value = "";
+    paletteInput.focus();
+    loadPalette("");
+  }
+
+  function renderPalette(results) {
+    paletteItems = results || [];
+    paletteIndex = 0;
+    if (!paletteList) return;
+    paletteList.replaceChildren();
+    paletteItems.forEach((item, index) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "cmdk-item" + (index === 0 ? " is-active" : "");
+      btn.textContent = item.subtitle ? item.title + " · " + item.subtitle : item.title;
+      btn.addEventListener("click", () => {
+        location.href = item.url;
+      });
+      paletteList.appendChild(btn);
+    });
+  }
+
+  async function loadPalette(q) {
+    try {
+      const resp = await fetch("/search.json?q=" + encodeURIComponent(q || ""));
+      const data = await resp.json();
+      renderPalette(data.results || []);
+    } catch (_err) {
+      renderPalette([]);
+    }
+  }
+
+  document.querySelectorAll("[data-command-open]").forEach((btn) => {
+    btn.addEventListener("click", openPalette);
+  });
+  palette?.addEventListener("click", (event) => {
+    if (event.target === palette) closePalette();
+  });
+  paletteInput?.addEventListener("input", () => loadPalette(paletteInput.value));
+  window.addEventListener("keydown", (event) => {
+    if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
+      event.preventDefault();
+      if (palette && !palette.hidden) closePalette();
+      else openPalette();
+    }
+    if (!palette || palette.hidden) return;
+    if (event.key === "Escape") closePalette();
+    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+      event.preventDefault();
+      if (!paletteItems.length) return;
+      paletteIndex = event.key === "ArrowDown"
+        ? (paletteIndex + 1) % paletteItems.length
+        : (paletteIndex - 1 + paletteItems.length) % paletteItems.length;
+      paletteList.querySelectorAll(".cmdk-item").forEach((el, idx) => {
+        el.classList.toggle("is-active", idx === paletteIndex);
+      });
+    }
+    if (event.key === "Enter" && paletteItems[paletteIndex]) {
+      event.preventDefault();
+      location.href = paletteItems[paletteIndex].url;
+    }
+  });
 })();

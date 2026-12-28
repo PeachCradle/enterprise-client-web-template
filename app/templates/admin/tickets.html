@@ -1,0 +1,11 @@
+{% extends "admin/base.html" %}
+{% block content %}
+<h1>售后工单</h1>
+<div class="panel table-wrap">
+  <table class="table">
+    {% for t in tickets %}
+      <tr><td><a href="{{ url_for('admin_v7.ticket_detail', ticket_id=t.id) }}">{{ t.ticket_no }}</a></td><td>{{ t.subject }}</td><td>{{ t.status }}</td></tr>
+    {% else %}<tr><td class="muted">暂无工单</td></tr>{% endfor %}
+  </table>
+</div>
+{% endblock %}

@@ -19,6 +19,11 @@
         <td>{{ '上架' if p.is_on_shelf else '下架' }}</td>
         <td>
           <a href="{{ url_for('admin.product_edit', product_id=p.id) }}">编辑</a>
+          <a href="{{ url_for('admin_v7.product_skus', product_id=p.id) }}">规格</a>
+          <form method="post" action="{{ url_for('admin_v7.product_delete', product_id=p.id) }}" class="inline">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button class="btn ghost" type="submit">删除</button>
+          </form>
           <form method="post" action="{{ url_for('admin.product_toggle', product_id=p.id) }}" class="inline">
             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
             <button class="btn ghost" type="submit">{{ '下架' if p.is_on_shelf else '上架' }}</button>

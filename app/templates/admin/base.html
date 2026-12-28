@@ -6,7 +6,8 @@
   <title>{% block title %}后台 · {{ brand_name }}{% endblock %}</title>
   <link rel="icon" href="{{ url_for('static', filename='img/logo.svg') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/apple.css') }}?v=19">
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/template.css') }}?v=6.2">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/template.css') }}?v=7.0">
+  <link rel="stylesheet" href="{{ theme_css_url }}">
   <meta name="description" content="{{ site.site_tagline or brand_name }}">
   <script nonce="{{ csp_nonce }}">
     (function () {
@@ -46,6 +47,19 @@
       <a href="{{ url_for('admin.inventory') }}">库存</a>
       <a href="{{ url_for('admin.security') }}">安全</a>
       <a href="{{ url_for('admin.audit_logs') }}">审计</a>
+      <a href="{{ url_for('admin_v7.platform') }}">配置中心</a>
+      <a href="{{ url_for('admin_v7.analytics') }}">分析</a>
+      <a href="{{ url_for('admin_v7.coupons') }}">优惠券</a>
+      <a href="{{ url_for('admin_v7.tickets') }}">工单</a>
+      <a href="{{ url_for('admin_v7.api_keys') }}">API</a>
+      <a href="{{ url_for('admin_v7.webhooks') }}">Webhook</a>
+      <a href="{{ url_for('admin_v7.approvals') }}">审批</a>
+      <a href="{{ url_for('admin_v7.security_center') }}">安全中心</a>
+      <a href="{{ url_for('admin_v7.recycle') }}">回收站</a>
+      {% for item in plugin_admin_menu %}
+        {% if item.endpoint %}<a href="{{ url_for(item.endpoint) }}">{{ item.label }}</a>{% endif %}
+      {% endfor %}
+      {{ render_slot('admin.sidebar') }}
       {% if current_user.is_superadmin %}<a href="{{ url_for('admin.staff') }}">管理员</a>
       <a href="{{ url_for('admin.settings') }}" {% if request.endpoint == 'admin.settings' %}class="active" aria-current="page"{% endif %}>站点设置</a>{% endif %}
       <form method="post" action="{{ url_for('admin.logout') }}" class="mt-lg">
@@ -65,6 +79,7 @@
         <div class="admin-topbar-end">
         <span class="admin-topbar-brand">{{ brand_name }}</span>
         {% if current_user.is_superadmin %}<a class="admin-mobile-settings" href="{{ url_for('admin.settings') }}">站点设置</a>{% endif %}
+        <button class="icon-btn" type="button" data-command-open aria-label="打开命令面板" title="搜索（Ctrl+K）">⌘K</button>
         <button class="icon-btn" type="button" data-theme-toggle aria-label="切换外观" title="切换深色/浅色外观">
         <svg class="icon-svg icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
         <svg class="icon-svg icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
@@ -91,6 +106,13 @@
       </div>
     </div>
   </div>
-  <script src="{{ url_for('static', filename='js/app.js') }}?v=10"></script>
+  <div class="cmdk" data-cmdk hidden>
+    <div class="cmdk-panel" role="dialog" aria-label="命令面板">
+      <input type="search" data-cmdk-input placeholder="搜索商品、订单或页面" autocomplete="off">
+      <div class="cmdk-list" data-cmdk-list></div>
+    </div>
+  </div>
+  <script src="{{ url_for('static', filename='js/app.js') }}?v=11"></script>
+  {% block scripts %}{% endblock %}
 </body>
 </html>

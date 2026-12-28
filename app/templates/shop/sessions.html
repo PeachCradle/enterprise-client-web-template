@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}登录设备 · {{ brand_name }}{% endblock %}
+{% block content %}
+<section class="hero"><h1>登录设备</h1></section>
+<div class="panel">
+  {% for row in sessions %}
+    <div class="row">
+      <span>{{ row.ip }} · {{ row.user_agent or '未知设备' }} · {{ row.last_seen_at|dt }} · {{ '已退出' if row.revoked_at else '活动中' }}</span>
+      {% if not row.revoked_at %}
+      <form method="post" action="{{ url_for('shop_v7.sessions_revoke', session_id=row.id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="btn ghost sm" type="submit">撤销</button>
+      </form>
+      {% endif %}
+    </div>
+  {% else %}<p class="muted">暂无会话记录。重新登录后会开始跟踪设备。</p>{% endfor %}
+  <form method="post" action="{{ url_for('shop_v7.sessions_revoke_others') }}" class="mt-md">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button class="btn" type="submit">退出其他设备</button>
+  </form>
+</div>
+{% endblock %}

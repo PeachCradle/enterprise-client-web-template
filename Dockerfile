@@ -21,6 +21,7 @@ RUN pip install -r requirements.txt \
     && if [ "$INSTALL_DB_DRIVERS" = "mysql" ]; then pip install -r requirements-mysql.txt; fi
 
 COPY app ./app
+COPY plugins ./plugins
 COPY run.py wsgi.py docker-entrypoint.py ./
 
 RUN mkdir -p /app/instance /app/app/static/uploads \

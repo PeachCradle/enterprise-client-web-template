@@ -23,6 +23,16 @@ def complete_login(user: User, password: str, remember: bool, portal: str, next_
     session.clear()
     login_user(user, remember=remember)
     session.permanent = True
+    try:
+        from app.hooks import hooks
+        from app.sessions import start_session
+
+        start_session(user)
+        hooks.emit("on_user_login", user=user, portal=portal)
+    except Exception:
+        from flask import current_app
+
+        current_app.logger.debug("login hooks skipped", exc_info=True)
     fallback = url_for("admin.dashboard") if portal == "admin" else url_for("shop.index")
     return redirect(safe_next_url(next_url, fallback))
 

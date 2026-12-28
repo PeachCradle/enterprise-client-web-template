@@ -55,6 +55,8 @@ class User(UserMixin, db.Model):
     address = db.Column(db.String(255), default="")
     role = db.Column(db.String(20), nullable=False, default=ROLE_CUSTOMER, index=True)
     is_active = db.Column(db.Boolean, nullable=False, default=True)
+    department = db.Column(db.String(80), default="")
+    tier_id = db.Column(db.Integer)
     created_at = db.Column(db.DateTime(timezone=True), default=utcnow, nullable=False)
     last_login_at = db.Column(db.DateTime(timezone=True))
 
@@ -126,6 +128,7 @@ class Category(db.Model):
     description = db.Column(db.String(255), default="")
     sort_order = db.Column(db.Integer, nullable=False, default=0)
     is_active = db.Column(db.Boolean, nullable=False, default=True)
+    deleted_at = db.Column(db.DateTime(timezone=True))
     created_at = db.Column(db.DateTime(timezone=True), default=utcnow, nullable=False)
 
     products = db.relationship("Product", back_populates="category", lazy="dynamic")
@@ -146,6 +149,7 @@ class Product(db.Model):
     image_filename = db.Column(db.String(255), default="")
     is_on_shelf = db.Column(db.Boolean, nullable=False, default=True, index=True)
     low_stock_threshold = db.Column(db.Integer, nullable=False, default=8)
+    deleted_at = db.Column(db.DateTime(timezone=True))
     created_at = db.Column(db.DateTime(timezone=True), default=utcnow, nullable=False)
     updated_at = db.Column(db.DateTime(timezone=True), default=utcnow, onupdate=utcnow, nullable=False)
 
@@ -174,6 +178,7 @@ class CartItem(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     user_id = db.Column(db.Integer, db.ForeignKey("users.id"), nullable=False, index=True)
     product_id = db.Column(db.Integer, db.ForeignKey("products.id"), nullable=False, index=True)
+    sku_id = db.Column(db.Integer, default=0)
     quantity = db.Column(db.Integer, nullable=False, default=1)
     updated_at = db.Column(db.DateTime(timezone=True), default=utcnow, onupdate=utcnow, nullable=False)
 
@@ -196,6 +201,9 @@ class Order(db.Model):
     recipient_phone = db.Column(db.String(20), nullable=False)
     recipient_address = db.Column(db.String(255), nullable=False)
     notes = db.Column(db.String(500), default="")
+    coupon_code = db.Column(db.String(40), default="")
+    discount_amount = db.Column(db.Numeric(12, 2), default=0)
+    tier_discount = db.Column(db.Numeric(12, 2), default=0)
     total_amount = db.Column(db.Numeric(12, 2), nullable=False, default=0)
     payment_status = db.Column(db.String(20), nullable=False, default=PAY_UNPAID, index=True)
     payment_provider = db.Column(db.String(20), default="")
@@ -251,6 +259,8 @@ class OrderItem(db.Model):
     product_id = db.Column(db.Integer, db.ForeignKey("products.id"), nullable=True)
     product_name = db.Column(db.String(120), nullable=False)
     sku = db.Column(db.String(40), nullable=False)
+    sku_id = db.Column(db.Integer)
+    variant_label = db.Column(db.String(120), default="")
     unit_price = db.Column(db.Numeric(10, 2), nullable=False)
     quantity = db.Column(db.Integer, nullable=False)
     subtotal = db.Column(db.Numeric(12, 2), nullable=False)
@@ -421,6 +431,8 @@ class AuditLog(db.Model):
     target = db.Column(db.String(120), default="")
     detail = db.Column(db.String(500), default="")
     ip = db.Column(db.String(64), default="")
+    prev_hash = db.Column(db.String(64), default="")
+    entry_hash = db.Column(db.String(64), default="")
     created_at = db.Column(db.DateTime(timezone=True), default=utcnow, nullable=False, index=True)
 
     actor = db.relationship("User")
@@ -443,3 +455,6 @@ class SiteSetting(db.Model):
     key = db.Column(db.String(64), primary_key=True)
     value = db.Column(db.Text().with_variant(MEDIUMTEXT(), "mysql"), nullable=False, default="")
     updated_at = db.Column(db.DateTime(timezone=True), default=utcnow, onupdate=utcnow, nullable=False)
+
+
+from app import models_v7 as models_v7  # noqa: E402,F401  注册 V7 模型到 metadata

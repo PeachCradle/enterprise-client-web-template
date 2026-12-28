@@ -1,0 +1,23 @@
+{% extends "admin/base.html" %}
+{% block content %}
+<h1>四眼审批</h1>
+<div class="panel table-wrap">
+  <table class="table">
+    {% for row in rows %}
+      <tr>
+        <td>{{ row.action }} · {{ row.target }}</td>
+        <td>{{ row.status }}</td>
+        <td>{{ row.requester.email if row.requester else row.requester_id }}</td>
+        <td>
+          {% if row.status == 'pending' %}
+          <form method="post" action="{{ url_for('admin_v7.approval_approve', request_id=row.id) }}" class="inline"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn sm" type="submit">批准</button></form>
+          <form method="post" action="{{ url_for('admin_v7.approval_reject', request_id=row.id) }}" class="inline"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn ghost sm" type="submit">驳回</button></form>
+          {% endif %}
+        </td>
+      </tr>
+    {% else %}
+      <tr><td class="muted">暂无审批单</td></tr>
+    {% endfor %}
+  </table>
+</div>
+{% endblock %}

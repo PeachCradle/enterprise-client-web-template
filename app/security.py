@@ -125,16 +125,24 @@ def note_register_attempt() -> None:
 
 
 def audit(action: str, detail: str = "", actor: User | None = None, target: str = "") -> None:
-    db.session.add(
-        AuditLog(
-            actor_id=actor.id if actor else None,
-            actor_email=(actor.email if actor else "")[:120],
-            action=action[:60],
-            target=(target or "")[:120],
-            detail=(detail or "")[:500],
-            ip=client_ip()[:64] if has_request_context() else "system",
-        )
+    entry = AuditLog(
+        actor_id=actor.id if actor else None,
+        actor_email=(actor.email if actor else "")[:120],
+        action=action[:60],
+        target=(target or "")[:120],
+        detail=(detail or "")[:500],
+        ip=client_ip()[:64] if has_request_context() else "system",
     )
+    db.session.add(entry)
+    try:
+        from app.audit_chain import seal_entry
+
+        seal_entry(entry)
+    except Exception:
+        from flask import current_app, has_app_context
+
+        if has_app_context():
+            current_app.logger.debug("audit chain seal skipped", exc_info=True)
 
 
 def apply_security_headers(response):

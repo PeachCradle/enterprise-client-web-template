@@ -1,0 +1,40 @@
+{% extends "admin/base.html" %}
+{% block content %}
+<h1>安全中心</h1>
+<div class="panel">
+  <h2>IP 规则</h2>
+  <form method="post" class="stack">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="action" value="ip">
+    <div class="field"><label>CIDR / IP</label><input name="cidr" required></div>
+    <div class="field"><label>类型</label><select name="kind"><option value="block">黑名单</option><option value="admin_allow">后台白名单</option></select></div>
+    <button class="btn" type="submit">添加</button>
+  </form>
+  {% for rule in rules %}<div>{{ rule.kind }} · {{ rule.cidr }}</div>{% endfor %}
+</div>
+<div class="panel">
+  <h2>并发会话上限（0 为不限制）</h2>
+  <form method="post" class="stack">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="action" value="session_cap">
+    <input name="session_cap" type="number" min="0" value="0">
+    <button class="btn" type="submit">保存</button>
+  </form>
+</div>
+<div class="panel">
+  <h2>当前设备</h2>
+  {% for row in sessions %}
+    <div class="row"><span>{{ row.ip }} · {{ row.user_agent }} · {{ row.last_seen_at|dt }}</span><span>{{ '已撤销' if row.revoked_at else '活动' }}</span></div>
+  {% endfor %}
+  <form method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="action" value="revoke_others">
+    <button class="btn ghost" type="submit">退出其他设备</button>
+  </form>
+</div>
+<div class="panel">
+  <h2>风险日志</h2>
+  {% for row in risks %}<div>{{ row.created_at|dt }} · {{ row.kind }} · {{ row.ip }} · {{ row.detail }}</div>{% else %}<p class="muted">暂无</p>{% endfor %}
+</div>
+<p><a href="{{ url_for('admin_v7.rbac') }}">角色与 ABAC</a> · <a href="{{ url_for('admin_v7.custom_fields') }}">自定义字段</a> · <a href="{{ url_for('admin_v7.tiers') }}">客户等级</a></p>
+{% endblock %}
