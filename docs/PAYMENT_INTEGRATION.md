@@ -1,6 +1,6 @@
 # 接入真实支付 / Payment Integration
 
-> **重要：** V6 Beta 只实现了演示支付。Stripe、NOWPayments、BTCPay Server 和 Coinbase Commerce 目前都是扩展接口。仅填写 API 密钥**不会**开始真实收款。完成并测试对应适配器之前，请保持 `DEMO_MODE=true`。
+> **重要：** V7 只实现了演示支付。Stripe、NOWPayments、BTCPay Server 和 Coinbase Commerce 目前都是扩展接口。仅填写 API 密钥**不会**开始真实收款。完成并测试对应适配器之前，请保持 `DEMO_MODE=true`。
 
 ## 1. 统一接口
 
