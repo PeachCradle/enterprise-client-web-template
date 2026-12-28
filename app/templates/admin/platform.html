@@ -1,7 +1,7 @@
 {% extends "admin/base.html" %}
 {% block content %}
 <h1>配置中心</h1>
-<p class="muted">品牌名称可在站点设置、SITE_NAME 环境变量或此处主题副标题中自定义。邮件通知保持关闭，仅使用站内提醒。</p>
+<p class="muted">品牌名称可在站点设置或通过 SITE_NAME 环境变量自定义，此处可修改品牌副标题。邮件通知保持关闭，仅使用站内提醒。</p>
 <div class="panel">
   <h2>模块开关</h2>
   <form method="post" action="{{ url_for('admin_v7.platform_flags') }}" class="stack">
