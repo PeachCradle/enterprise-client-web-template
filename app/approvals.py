@@ -58,6 +58,8 @@ def approve(request_id: int, reviewer: User, note: str = "") -> ApprovalRequest:
     row = db.session.get(ApprovalRequest, request_id)
     if row is None or row.status != "pending":
         raise ValueError("审批单不存在或已处理。")
+    if reviewer is None or not getattr(reviewer, "is_admin", False) or not getattr(reviewer, "is_active", True):
+        raise ValueError("只有在职管理员可以审批。")
     if row.requester_id == reviewer.id:
         raise ValueError("申请人不能批准自己提交的操作。")
     row.status = "approved"
@@ -74,6 +76,8 @@ def reject(request_id: int, reviewer: User, note: str = "") -> ApprovalRequest:
     row = db.session.get(ApprovalRequest, request_id)
     if row is None or row.status != "pending":
         raise ValueError("审批单不存在或已处理。")
+    if reviewer is None or not getattr(reviewer, "is_admin", False) or not getattr(reviewer, "is_active", True):
+        raise ValueError("只有在职管理员可以审批。")
     if row.requester_id == reviewer.id:
         raise ValueError("申请人不能审批自己提交的操作。")
     row.status = "rejected"

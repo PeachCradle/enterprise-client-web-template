@@ -154,6 +154,9 @@ def parse_bulk_csv(text: str) -> list[dict]:
             errors.append(f"第 {index} 行格式应为 sku,qty")
             continue
         sku_code, qty_raw = parts[0], parts[1]
+        if sku_code[:1] in {"=", "+", "-", "@"} or any(ord(ch) < 32 for ch in sku_code):
+            errors.append(f"第 {index} 行 SKU 含有非法字符")
+            continue
         try:
             qty = int(qty_raw)
         except ValueError:

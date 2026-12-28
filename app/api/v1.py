@@ -21,7 +21,7 @@ def _limit_offset():
     except ValueError:
         limit = 20
     try:
-        offset = max(0, int(request.args.get("offset") or 0))
+        offset = max(0, min(100_000, int(request.args.get("offset") or 0)))
     except ValueError:
         offset = 0
     cursor = request.args.get("cursor", type=int)
@@ -157,12 +157,23 @@ def order_detail(order_id: int):
 @api_bp.route("/orders", methods=["POST"])
 @require_scopes("orders:write")
 def create_order():
-    payload = request.get_json(silent=True) or {}
-    user = db.session.get(User, int(payload.get("user_id") or 0))
+    payload = request.get_json(silent=True)
+    if not isinstance(payload, dict):
+        return jsonify({"error": "malformed_json"}), 400
+    try:
+        user_id = int(payload.get("user_id") or 0)
+    except (TypeError, ValueError):
+        return jsonify({"error": "invalid_customer"}), 400
+    user = db.session.get(User, user_id)
     if not user or user.role != ROLE_CUSTOMER:
         return jsonify({"error": "invalid_customer"}), 400
     try:
-        for item in payload.get("items") or []:
+        items = payload.get("items") or []
+        if not isinstance(items, list):
+            raise ValueError("items 必须是数组。")
+        for item in items:
+            if not isinstance(item, dict):
+                raise ValueError("订单行格式无效。")
             add_to_cart(user, int(item.get("product_id")), int(item.get("quantity") or 1))
         order = place_order(
             user,

@@ -35,26 +35,80 @@ class WebhookError(ValueError):
     pass
 
 
+def _normalize_ip(ip: str):
+    text = (ip or "").split("%", 1)[0]
+    addr = ipaddress.ip_address(text)
+    if isinstance(addr, ipaddress.IPv6Address) and addr.ipv4_mapped is not None:
+        return addr.ipv4_mapped
+    return addr
+
+
 def _is_blocked_ip(ip: str) -> bool:
     try:
-        addr = ipaddress.ip_address(ip)
+        addr = _normalize_ip(ip)
     except ValueError:
         return True
-    if addr.is_private or addr.is_loopback or addr.is_link_local or addr.is_multicast or addr.is_reserved:
+    if (
+        addr.is_private
+        or addr.is_loopback
+        or addr.is_link_local
+        or addr.is_multicast
+        or addr.is_reserved
+        or addr.is_unspecified
+    ):
         return True
     return any(addr in network for network in BLOCKED_NETWORKS)
 
 
+def _coerce_literal_ip(host: str):
+    """把十进制、十六进制、短写等混淆 IP 还原成地址，避免只依赖系统解析。"""
+    candidate = (host or "").strip().rstrip(".").lower()
+    if not candidate:
+        return None
+    try:
+        return _normalize_ip(candidate)
+    except ValueError:
+        pass
+    if candidate.isdigit():
+        value = int(candidate)
+        if 0 <= value <= 0xFFFFFFFF:
+            return ipaddress.IPv4Address(value)
+    if candidate.startswith("0x"):
+        try:
+            value = int(candidate, 16)
+        except ValueError:
+            return None
+        if 0 <= value <= 0xFFFFFFFF:
+            return ipaddress.IPv4Address(value)
+    try:
+        packed = socket.inet_aton(candidate)
+        return ipaddress.IPv4Address(packed)
+    except OSError:
+        return None
+
+
 def validate_webhook_url(url: str) -> str:
     text = (url or "").strip()
-    parsed = urlparse(text)
+    if not text or any(ord(ch) < 32 or ord(ch) == 127 for ch in text):
+        raise WebhookError("Webhook 地址包含非法字符。")
+    if "\\" in text or text.count("@") > 1:
+        raise WebhookError("Webhook 地址格式无效。")
+    try:
+        parsed = urlparse(text)
+    except ValueError as exc:
+        raise WebhookError("Webhook 地址格式无效。") from exc
     if parsed.scheme not in {"http", "https"}:
         raise WebhookError("Webhook 地址只允许 http 或 https。")
-    host = (parsed.hostname or "").strip().lower()
-    if not host or host in METADATA_HOSTS or host.endswith(".internal"):
+    host = (parsed.hostname or "").strip().lower().rstrip(".")
+    if not host or host in METADATA_HOSTS or host.endswith(".internal") or host.endswith(".localhost"):
+        raise WebhookError("Webhook 地址指向了不被允许的主机。")
+    if host in {"localhost", "localhost.localdomain", "ip6-localhost", "ip6-loopback"}:
         raise WebhookError("Webhook 地址指向了不被允许的主机。")
     if parsed.username or parsed.password:
         raise WebhookError("Webhook 地址不能包含账号信息。")
+    literal = _coerce_literal_ip(host)
+    if literal is not None and _is_blocked_ip(str(literal)):
+        raise WebhookError("Webhook 地址解析到了内网、回环或链路本地地址。")
     try:
         infos = socket.getaddrinfo(host, parsed.port or (443 if parsed.scheme == "https" else 80), type=socket.SOCK_STREAM)
     except socket.gaierror as exc:

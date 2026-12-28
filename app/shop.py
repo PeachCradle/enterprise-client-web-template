@@ -41,6 +41,7 @@ from app.models import Category, Invoice, InvoiceTitle, Order, Payment, Product,
 from app.payments import get_provider, list_providers
 from app.payments.qr import address_qr_png
 from flask import Response
+from app.features import is_enabled
 from app.services import (
     ServiceError,
     add_to_cart,
@@ -222,10 +223,8 @@ def cart():
 def cart_add():
     product_id = request.form.get("product_id", type=int)
     raw_qty = (request.form.get("quantity") if "quantity" in request.form else "1") or ""
-    try:
-        quantity = int(raw_qty.strip())
-    except ValueError:
-        quantity = 0
+    text = raw_qty.strip()
+    quantity = int(text) if text.isascii() and text.isdigit() else 0
     if quantity < 1:
         flash("请输入有效的购买数量（至少为 1）。", "error")
     else:
@@ -271,7 +270,7 @@ def checkout():
                 form.recipient_phone.data,
                 form.recipient_address.data,
                 form.notes.data or "",
-                coupon_code=request.form.get("coupon_code") or "",
+                coupon_code=(request.form.get("coupon_code") or "") if is_enabled("coupons") else "",
             )
             if not current_user.address:
                 current_user.address = form.recipient_address.data.strip()

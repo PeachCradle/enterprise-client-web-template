@@ -127,7 +127,11 @@ def verify_signature(row: ApiKey):
     body = request.get_data() or b""
     canonical = f"{timestamp}.{nonce}.{request.method}.{request.path}.".encode("utf-8") + body
     expected = hmac.new(secret.encode("utf-8"), canonical, hashlib.sha256).hexdigest()
-    if not hmac.compare_digest(expected, signature):
+    try:
+        signature_ok = hmac.compare_digest(expected, signature)
+    except (TypeError, ValueError):
+        signature_ok = False
+    if not signature_ok:
         return jsonify({"error": "invalid_signature"}), 401
     db.session.add(RequestNonce(nonce=nonce[:80]))
     cutoff = utcnow() - timedelta(seconds=REPLAY_WINDOW * 2)
@@ -194,13 +198,28 @@ def store_idempotency(row: ApiKey, response) -> None:
     elif hasattr(response, "get_data"):
         status = response.status_code
         body = response.get_data(as_text=True)
+    actor = getattr(g, "idempotency_actor", f"key:{row.id}")
+    existing = IdempotencyRecord.query.filter_by(key=key, actor=actor).first()
+    if existing is not None:
+        return
     db.session.add(
         IdempotencyRecord(
             key=key,
-            actor=getattr(g, "idempotency_actor", f"key:{row.id}"),
+            actor=actor,
             request_hash=_request_hash(),
             status_code=int(status),
             response_body=body,
         )
     )
-    db.session.commit()
+    try:
+        db.session.commit()
+    except Exception:
+        db.session.rollback()
+        current_app_logger()
+
+
+def current_app_logger():
+    from flask import current_app, has_app_context
+
+    if has_app_context():
+        current_app.logger.debug("idempotency store skipped", exc_info=True)

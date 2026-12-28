@@ -44,9 +44,11 @@ def validate_value(field: CustomFieldDef, raw) -> str:
         return ""
     if field.field_type == "number":
         try:
-            Decimal(value)
+            number = Decimal(value)
         except (InvalidOperation, ValueError) as exc:
             raise FieldError(f"{field.name}必须是数字。") from exc
+        if not number.is_finite():
+            raise FieldError(f"{field.name}必须是数字。")
     elif field.field_type == "boolean":
         if value.lower() not in {"1", "0", "true", "false", "yes", "no", "on", "off"}:
             raise FieldError(f"{field.name}必须是是/否。")

@@ -92,7 +92,12 @@ def frequent_list_add(list_id: int):
         abort(404)
     product_id = request.form.get("product_id", type=int)
     qty = request.form.get("quantity", type=int) or 1
-    db.session.add(FrequentListItem(list_id=row.id, product_id=product_id, quantity=max(1, qty)))
+    from app.models import Product
+
+    product = db.session.get(Product, product_id) if product_id else None
+    if product is None or product.deleted_at or not product.is_on_shelf:
+        abort(404)
+    db.session.add(FrequentListItem(list_id=row.id, product_id=product.id, quantity=max(1, min(qty, 9999))))
     db.session.commit()
     flash("已加入常购清单。", "success")
     return redirect(url_for("shop_v7.favorites"))
