@@ -41,11 +41,21 @@ fi
 
 python - <<'PY'
 from app import create_app
+from app.constants import ROLE_SUPERADMIN
+from app.models import User
 from app.seed import seed_if_empty
 app = create_app()
 with app.app_context():
-    created = seed_if_empty()
-    print("已写入演示数据。" if created else "演示数据已存在。")
+    # create_app() 已加载 .env；PRODUCTION 同时涵盖生产环境和正式收款模式。
+    demo = str(app.config.get("PAYMENT_MODE", "sandbox")).lower() == "sandbox"
+    if demo and not app.config.get("PRODUCTION", False):
+        created = seed_if_empty()
+        print("已写入演示数据。" if created else "演示数据已存在。")
+    else:
+        print("当前为生产环境或正式收款模式，已跳过写入演示数据。")
+        admin = User.query.filter_by(role=ROLE_SUPERADMIN).first()
+        if admin is None:
+            print("提示：尚未创建超级管理员，请运行 flask --app wsgi create-admin 创建正式管理员。")
 PY
 
 # 命令行环境变量优先，其次读取 .env，最后使用仅本机可访问的默认值。
