@@ -332,3 +332,51 @@ def test_session_tracking_on_login(client, app):
     assert UserSession.query.count() >= 1
     page = client.get("/sessions")
     assert page.status_code == 200
+
+def test_refund_threshold_uses_config_unless_database_overrides(app):
+    from app.approvals import needs_refund_approval, refund_threshold
+    from app.models import SiteSetting
+
+    app.config.pop("FOUR_EYES_REFUND_THRESHOLD", None)
+    assert refund_threshold() == Decimal("5000")
+
+    app.config["FOUR_EYES_REFUND_THRESHOLD"] = "1200"
+    assert refund_threshold() == Decimal("1200")
+    assert needs_refund_approval(Decimal("1199.99")) is False
+    assert needs_refund_approval(Decimal("1200")) is True
+
+    app.config["FOUR_EYES_REFUND_THRESHOLD"] = 0
+    assert refund_threshold() == Decimal("0")
+
+    app.config["FOUR_EYES_REFUND_THRESHOLD"] = ""
+    assert refund_threshold() == Decimal("5000")
+
+    row = db.session.get(SiteSetting, "four_eyes_refund_threshold")
+    if row is None:
+        row = SiteSetting(key="four_eyes_refund_threshold", value="800")
+        db.session.add(row)
+    else:
+        row.value = "800"
+    db.session.commit()
+    app.config["FOUR_EYES_REFUND_THRESHOLD"] = "1200"
+    assert refund_threshold() == Decimal("800")
+    assert needs_refund_approval(Decimal("800")) is True
+
+    db.session.delete(row)
+    db.session.commit()
+    for invalid in ("abc", "-1", "NaN", "Infinity"):
+        app.config["FOUR_EYES_REFUND_THRESHOLD"] = invalid
+        with pytest.raises(ValueError, match="FOUR_EYES_REFUND_THRESHOLD"):
+            refund_threshold()
+
+
+def test_refund_threshold_reads_environment(app, monkeypatch):
+    import runpy
+
+    from app import config
+    from app.approvals import refund_threshold
+
+    monkeypatch.setenv("FOUR_EYES_REFUND_THRESHOLD", "2345")
+    loaded = runpy.run_path(config.__file__)
+    app.config["FOUR_EYES_REFUND_THRESHOLD"] = loaded["Config"].FOUR_EYES_REFUND_THRESHOLD
+    assert refund_threshold() == Decimal("2345")

@@ -15,7 +15,7 @@ def main() -> None:
         if str(app.config.get("PAYMENT_MODE", "sandbox")).lower() != "live":
             seed_if_empty()
     # 容器内必须监听所有网卡；宿主机映射地址由 docker-compose.yml 限制为本机。
-    serve(app, host="0.0.0.0", port=5000, ident="chengxu", threads=8)  # nosec B104
+    serve(app, host="0.0.0.0", port=5000, ident="enterprise-client-web-template", threads=8)  # nosec B104
 
 
 if __name__ == "__main__":

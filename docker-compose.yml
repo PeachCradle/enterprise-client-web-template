@@ -5,7 +5,7 @@ services:
       # 使用 PostgreSQL 或 MySQL 时取消下一行注释 / Enable database drivers:
       # args:
       #   INSTALL_DB_DRIVERS: postgres   # 或 mysql
-    image: chengxu-order-template:6-beta
+    image: enterprise-client-web-template:v7
     env_file:
       - path: .env
         required: false
