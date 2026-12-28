@@ -2,7 +2,9 @@
 from __future__ import annotations
 
 import json
-from decimal import Decimal
+from decimal import Decimal, InvalidOperation
+
+from flask import current_app
 
 from app.extensions import db
 from app.features import is_enabled
@@ -29,7 +31,16 @@ def refund_threshold() -> Decimal:
             return Decimal(str(row.value))
         except Exception:
             return DEFAULT_REFUND_THRESHOLD
-    return DEFAULT_REFUND_THRESHOLD
+    configured = current_app.config.get("FOUR_EYES_REFUND_THRESHOLD", 5000)
+    if configured is None or str(configured).strip() == "":
+        return DEFAULT_REFUND_THRESHOLD
+    try:
+        value = Decimal(str(configured).strip())
+    except InvalidOperation:
+        raise ValueError("FOUR_EYES_REFUND_THRESHOLD 必须是大于或等于 0 的数字。") from None
+    if not value.is_finite() or value < 0:
+        raise ValueError("FOUR_EYES_REFUND_THRESHOLD 必须是大于或等于 0 的数字。")
+    return value
 
 
 def needs_refund_approval(amount) -> bool:
