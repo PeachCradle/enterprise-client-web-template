@@ -49,6 +49,8 @@ class CNIntegerField(IntegerField):
             self.data = None
             return
         try:
+            if not raw.lstrip("-").isascii() or not raw.lstrip("-").isdigit():
+                raise ValueError("请输入有效的整数。")
             self.data = int(raw)
         except ValueError:
             self.data = None

@@ -41,9 +41,17 @@ def save_theme(data: dict) -> dict[str, str]:
         raise ValueError("圆角必须是数字。") from exc
     radius = max(8, min(36, radius))
     subtitle = str(data.get("theme_subtitle") or "").strip()[:120]
+    if any(token in subtitle.lower() for token in ("<", ">", "javascript:", "expression(", "@import", "url(")):
+        raise ValueError("品牌副标题包含不安全内容。")
     logo = str(data.get("theme_logo") or "").strip()[:255]
-    if logo and not (logo.startswith("/static/") or logo.startswith("https://")):
-        raise ValueError("Logo 地址只允许 /static/ 或 https:// 开头。")
+    if logo:
+        lowered = logo.lower()
+        if ".." in logo or any(ch in logo for ch in "\"'<> \t\r\n"):
+            raise ValueError("Logo 地址包含非法字符。")
+        if not (logo.startswith("/static/") or logo.startswith("https://")):
+            raise ValueError("Logo 地址只允许 /static/ 或 https:// 开头。")
+        if any(token in lowered for token in ("javascript:", "data:", "vbscript:")):
+            raise ValueError("Logo 地址协议不被允许。")
     payload = {
         "theme_accent": accent,
         "theme_radius": str(radius),
@@ -62,8 +70,12 @@ def save_theme(data: dict) -> dict[str, str]:
 
 def theme_css() -> str:
     theme = get_theme()
-    accent = theme["theme_accent"]
-    radius = theme["theme_radius"]
+    accent = theme["theme_accent"] if HEX_RE.match(theme.get("theme_accent") or "") else THEME_DEFAULTS["theme_accent"]
+    try:
+        radius_num = int(str(theme.get("theme_radius") or THEME_DEFAULTS["theme_radius"]))
+    except ValueError:
+        radius_num = int(THEME_DEFAULTS["theme_radius"])
+    radius = str(max(8, min(36, radius_num)))
     return (
         ":root{"
         f"--accent:{accent};"

@@ -8,7 +8,7 @@ import json
 import socket
 from datetime import timedelta
 from urllib.parse import urlparse
-from urllib.request import Request, urlopen
+from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 from app.extensions import db
 from app.features import is_enabled
@@ -33,6 +33,11 @@ MAX_ATTEMPTS = 5
 
 class WebhookError(ValueError):
     pass
+
+
+class _NoRedirect(HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        raise WebhookError("Webhook 不允许跟随重定向。")
 
 
 def _normalize_ip(ip: str):
@@ -181,7 +186,8 @@ def _deliver_one(row: WebhookDelivery) -> None:
                 "User-Agent": "procurement-control-webhook/1.0",
             },
         )
-        with urlopen(req, timeout=5) as resp:  # nosec B310
+        opener = build_opener(_NoRedirect)
+        with opener.open(req, timeout=5) as resp:  # nosec B310
             if 200 <= int(resp.status) < 300:
                 row.status = "delivered"
                 row.delivered_at = utcnow()
