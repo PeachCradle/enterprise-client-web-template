@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}{{ ticket.ticket_no }} · {{ brand_name }}{% endblock %}
+{% block content %}
+<section class="hero"><h1>{{ ticket.subject }}</h1><p>{{ ticket.ticket_no }} · {{ ticket.status }}</p></section>
+<div class="panel">
+  {% for m in ticket.messages %}<p><strong>{{ m.author.name if m.author else '' }}</strong> {{ m.body }}</p>{% endfor %}
+</div>
+<form method="post" class="stack">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <textarea name="body" rows="3" required></textarea>
+  <button class="btn" type="submit">回复</button>
+</form>
+{% endblock %}

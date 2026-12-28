@@ -1,0 +1,55 @@
+{% extends "admin/base.html" %}
+{% block content %}
+<h1>配置中心</h1>
+<p class="muted">品牌名称可在站点设置、SITE_NAME 环境变量或此处主题副标题中自定义。邮件通知保持关闭，仅使用站内提醒。</p>
+<div class="panel">
+  <h2>模块开关</h2>
+  <form method="post" action="{{ url_for('admin_v7.platform_flags') }}" class="stack">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    {% for key, label in labels.items() %}
+      <label class="settings-toggle">
+        <span>{{ label }}</span>
+        <input type="checkbox" name="{{ key }}" value="true" {% if flags.get(key) %}checked{% endif %} {% if key == 'email_notifications' %}disabled{% endif %}>
+      </label>
+    {% endfor %}
+    <button class="btn" type="submit">保存开关</button>
+  </form>
+</div>
+<div class="panel">
+  <h2>主题 Token</h2>
+  <form method="post" action="{{ url_for('admin_v7.platform_theme') }}" class="stack">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="field"><label>强调色</label><input name="theme_accent" value="{{ theme.theme_accent }}"></div>
+    <div class="field"><label>圆角</label><input name="theme_radius" value="{{ theme.theme_radius }}"></div>
+    <div class="field"><label>品牌副标题</label><input name="theme_subtitle" value="{{ theme.theme_subtitle }}"></div>
+    <div class="field"><label>Logo 地址</label><input name="theme_logo" value="{{ theme.theme_logo }}"></div>
+    <button class="btn" type="submit">保存主题</button>
+  </form>
+</div>
+<div class="panel">
+  <h2>插件</h2>
+  {% for plugin in plugins %}
+    <div class="row">
+      <span>{{ plugin.title or plugin.name }} · {{ plugin.version or '' }}</span>
+      <form method="post" action="{{ url_for('admin_v7.platform_plugins') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="name" value="{{ plugin.name }}">
+        <input type="hidden" name="enabled" value="{{ '0' if plugin.enabled else '1' }}">
+        <button class="btn ghost sm" type="submit">{{ '停用' if plugin.enabled else '启用' }}</button>
+      </form>
+    </div>
+  {% else %}
+    <p class="muted">未发现插件。</p>
+  {% endfor %}
+</div>
+<div class="panel">
+  <h2>导入 / 导出</h2>
+  <p><a class="btn ghost" href="{{ url_for('admin_v7.platform_export') }}">导出 JSON</a></p>
+  <form method="post" action="{{ url_for('admin_v7.platform_import') }}" enctype="multipart/form-data" class="stack">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <textarea name="payload" rows="6" placeholder="粘贴 JSON"></textarea>
+    <input type="file" name="file" accept="application/json">
+    <button class="btn" type="submit">导入配置</button>
+  </form>
+</div>
+{% endblock %}

@@ -41,6 +41,7 @@ from app.models import Category, Invoice, InvoiceTitle, Order, Payment, Product,
 from app.payments import get_provider, list_providers
 from app.payments.qr import address_qr_png
 from flask import Response
+from app.features import is_enabled
 from app.services import (
     ServiceError,
     add_to_cart,
@@ -88,8 +89,8 @@ def index():
     category_slug = (request.args.get("category") or "").strip()
     page = request.args.get("page", 1, type=int)
 
-    categories = Category.query.filter_by(is_active=True).order_by(Category.sort_order, Category.id).all()
-    query = Product.query.filter_by(is_on_shelf=True).join(Category).filter(Category.is_active.is_(True))
+    categories = Category.query.filter_by(is_active=True).filter(Category.deleted_at.is_(None)).order_by(Category.sort_order, Category.id).all()
+    query = Product.query.filter_by(is_on_shelf=True).filter(Product.deleted_at.is_(None)).join(Category).filter(Category.is_active.is_(True), Category.deleted_at.is_(None))
     active_category = None
     if category_slug:
         active_category = Category.query.filter_by(slug=category_slug, is_active=True).first()
@@ -102,8 +103,9 @@ def index():
     pagination = paginate_query(query, page, per_page=12)
     featured = (
         Product.query.filter_by(is_on_shelf=True)
+        .filter(Product.deleted_at.is_(None))
         .join(Category)
-        .filter(Category.is_active.is_(True))
+        .filter(Category.is_active.is_(True), Category.deleted_at.is_(None))
         .order_by(Product.stock.desc())
         .limit(4)
         .all()
@@ -124,7 +126,7 @@ def index():
 @shop_bp.route("/p/<int:product_id>")
 def product_detail(product_id: int):
     product = db.session.get(Product, product_id)
-    if not product or not product.is_on_shelf or not product.category or not product.category.is_active:
+    if not product or not product.is_on_shelf or product.deleted_at or not product.category or not product.category.is_active:
         abort(404)
     related = (
         Product.query.filter(
@@ -221,10 +223,8 @@ def cart():
 def cart_add():
     product_id = request.form.get("product_id", type=int)
     raw_qty = (request.form.get("quantity") if "quantity" in request.form else "1") or ""
-    try:
-        quantity = int(raw_qty.strip())
-    except ValueError:
-        quantity = 0
+    text = raw_qty.strip()
+    quantity = int(text) if text.isascii() and text.isdigit() else 0
     if quantity < 1:
         flash("请输入有效的购买数量（至少为 1）。", "error")
     else:
@@ -254,7 +254,7 @@ def cart_update():
 @customer_required
 def checkout():
     summary = cart_summary(current_user)
-    if not summary["items"]:
+    if not summary["items"] and not summary.get("sku_items"):
         flash("购物车是空的。", "warning")
         return redirect(url_for("shop.cart"))
     form = CheckoutForm()
@@ -270,6 +270,7 @@ def checkout():
                 form.recipient_phone.data,
                 form.recipient_address.data,
                 form.notes.data or "",
+                coupon_code=(request.form.get("coupon_code") or "") if is_enabled("coupons") else "",
             )
             if not current_user.address:
                 current_user.address = form.recipient_address.data.strip()

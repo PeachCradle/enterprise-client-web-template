@@ -50,4 +50,4 @@ jobs:
       - name: Install dependencies
         run: python -m pip install -r requirements-dev.txt
       - name: Run Bandit
-        run: bandit -r app docker-entrypoint.py run.py wsgi.py
+        run: bandit -r app plugins docker-entrypoint.py run.py wsgi.py

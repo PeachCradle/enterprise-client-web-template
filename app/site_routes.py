@@ -24,6 +24,15 @@ LEGAL_PAGES = {
 }
 
 
+@site_bp.route("/theme.css")
+def theme_css():
+    from flask import Response
+
+    from app.theme import theme_css as build_css
+
+    return Response(build_css(), mimetype="text/css")
+
+
 @site_bp.route("/legal/<slug>")
 def legal(slug: str):
     page = LEGAL_PAGES.get(slug)

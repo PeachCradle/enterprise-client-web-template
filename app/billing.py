@@ -140,6 +140,16 @@ def mark_paid(
         Payment.status == PAY_UNPAID,
     ).update({"status": PAY_EXPIRED}, synchronize_session=False)
     db.session.commit()
+    try:
+        from app.hooks import hooks
+        from app.webhooks_out import enqueue_event
+
+        hooks.emit("after_payment_confirmed", payment=payment, order=order)
+        enqueue_event("payment.confirmed", {"order_no": order.order_no, "payment_no": payment.payment_no})
+    except Exception:
+        from flask import current_app
+
+        current_app.logger.debug("payment hooks skipped", exc_info=True)
     return payment
 
 

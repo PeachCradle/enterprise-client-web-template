@@ -1,0 +1,36 @@
+{% extends "admin/base.html" %}
+{% block content %}
+<h1>角色与属性规则</h1>
+<div class="pay-grid">
+  <div class="panel">
+    <h2>自定义角色</h2>
+    <form method="post" class="stack">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="action" value="role">
+      <div class="field"><label>名称</label><input name="name" required></div>
+      <div class="field"><label>标识</label><input name="slug" required></div>
+      {% for perm in permissions %}<label><input type="checkbox" name="permissions" value="{{ perm }}"> {{ perm }}</label>{% endfor %}
+      <button class="btn" type="submit">创建角色</button>
+    </form>
+  </div>
+  <div class="panel">
+    <h2>ABAC 规则</h2>
+    <form method="post" class="stack">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="action" value="abac">
+      <div class="field"><label>名称</label><input name="name" required></div>
+      <div class="field"><label>权限</label><input name="permission" value="orders.refund"></div>
+      <div class="field"><label>最大金额</label><input name="max_amount"></div>
+      <div class="field"><label>IP 白名单</label><input name="ip_allowlist" placeholder="1.2.3.4,10.0.0.0/8"></div>
+      <div class="field"><label>部门</label><input name="department"></div>
+      <div class="field"><label>开始小时</label><input name="hour_start" type="number" min="0" max="23"></div>
+      <div class="field"><label>结束小时</label><input name="hour_end" type="number" min="0" max="23"></div>
+      <button class="btn" type="submit">保存规则</button>
+    </form>
+  </div>
+</div>
+<div class="panel">
+  {% for role in roles %}<div>{{ role.name }} · {{ role.slug }}</div>{% endfor %}
+  {% for rule in rules %}<div>{{ rule.name }} · {{ rule.permission }}</div>{% endfor %}
+</div>
+{% endblock %}

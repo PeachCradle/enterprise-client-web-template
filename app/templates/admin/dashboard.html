@@ -1,6 +1,8 @@
 {% extends "admin/base.html" %}
 {% block content %}
 <h1>今日概览</h1>
+{{ render_slot('admin.dashboard') }}
+<p><a href="{{ url_for('admin_v7.analytics') }}">查看分析与低库存预警</a></p>
 <div class="stats">
   <div class="stat"><div class="k">今日订单</div><div class="v">{{ stats.orders_today }}</div></div>
   <div class="stat"><div class="k">今日营收</div><div class="v">{{ stats.revenue_today|money }}</div></div>

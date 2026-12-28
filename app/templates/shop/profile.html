@@ -24,6 +24,11 @@
       <button class="btn secondary" type="submit">更新密码</button>
     </form>
     <p class="mt-md"><a href="{{ url_for('shop.invoice_titles') }}">管理发票抬头</a></p>
+    <p><a href="{{ url_for('shop_v7.addresses') }}">收货地址簿</a></p>
+    <p><a href="{{ url_for('shop_v7.favorites') }}">收藏与常购清单</a></p>
+    <p><a href="{{ url_for('shop_v7.bulk_order') }}">CSV 批量下单</a></p>
+    <p><a href="{{ url_for('shop_v7.tickets') }}">售后工单</a></p>
+    <p><a href="{{ url_for('shop_v7.sessions_page') }}">登录设备</a></p>
     <form method="post" action="{{ url_for('shop.logout') }}">
       <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
       <button class="btn ghost" type="submit">退出登录</button>

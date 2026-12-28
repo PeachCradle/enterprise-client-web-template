@@ -1,0 +1,20 @@
+{% extends "admin/base.html" %}
+{% block content %}
+<h1>{{ product.name }} · 规格与阶梯价</h1>
+<div class="panel">
+  <form method="post" class="stack">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="field"><label>SKU</label><input name="sku" required></div>
+    <div class="field"><label>规格</label><input name="attr" placeholder="如 红色 / L"></div>
+    <div class="field"><label>价格</label><input name="price" value="{{ product.price }}"></div>
+    <div class="field"><label>库存</label><input name="stock" type="number" value="0"></div>
+    <div class="field"><label>阶梯起订量</label><input name="min_qty" type="number"></div>
+    <div class="field"><label>阶梯单价</label><input name="tier_price"></div>
+    <button class="btn" type="submit">保存</button>
+  </form>
+</div>
+<div class="panel">
+  {% for sku in skus %}<div>{{ sku.sku }} · {{ sku.price|money }} · 库存 {{ sku.stock }}</div>{% endfor %}
+  {% for tier in tiers %}<div>满 {{ tier.min_qty }} 件 · {{ tier.unit_price|money }}</div>{% endfor %}
+</div>
+{% endblock %}

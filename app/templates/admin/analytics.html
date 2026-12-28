@@ -1,0 +1,23 @@
+{% extends "admin/base.html" %}
+{% block content %}
+<h1>经营分析</h1>
+<div class="stats">
+  <div class="stat"><div class="k">今日订单</div><div class="v">{{ stats.orders_today }}</div></div>
+  <div class="stat"><div class="k">本月营收</div><div class="v">{{ stats.revenue_month|money }}</div></div>
+  <div class="stat"><div class="k">复购买家</div><div class="v">{{ stats.repeat_buyers }}</div></div>
+  <div class="stat"><div class="k">复购率</div><div class="v">{{ stats.repeat_rate }}%</div></div>
+</div>
+<div class="panel">
+  <h2>近 7 日</h2>
+  <div class="bars">
+    {% for d in stats.days %}
+      <div class="bar"><span>{{ d.label }}</span><i data-width="{{ (d.count / stats.max_count * 100)|int }}"></i><span>{{ d.count }}</span></div>
+    {% endfor %}
+  </div>
+</div>
+<div class="panel">
+  <h2>低库存预警</h2>
+  {% for p in stats.low_stock_items %}<div class="row"><span>{{ p.name }}</span><span class="badge warn">{{ p.stock }}</span></div>{% else %}<p class="muted">暂无低库存</p>{% endfor %}
+</div>
+<p><a class="btn ghost" href="{{ url_for('admin_v7.analytics_export') }}">导出带水印 CSV</a></p>
+{% endblock %}

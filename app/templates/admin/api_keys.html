@@ -1,0 +1,38 @@
+{% extends "admin/base.html" %}
+{% block content %}
+<h1>API 密钥</h1>
+<p><a href="{{ url_for('admin_v7.api_docs') }}">打开 API 文档与调试台</a></p>
+{% if issued %}
+<div class="notice"><strong>请立即复制，明文只显示一次</strong>
+  <p>Key：<span class="mono">{{ issued.raw }}</span></p>
+  <p>签名密钥：<span class="mono">{{ issued.signing }}</span></p>
+</div>
+{% endif %}
+<div class="panel">
+  <form method="post" class="stack">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="field"><label>名称</label><input name="name" required></div>
+    <div class="field"><label>有效天数（可选）</label><input name="expires_days" type="number" min="1"></div>
+    <label><input type="checkbox" name="require_signature" value="1"> 要求 HMAC 签名</label>
+    <div class="stack">
+      {% for scope in scopes %}<label><input type="checkbox" name="scopes" value="{{ scope }}"> {{ scope }}</label>{% endfor %}
+    </div>
+    <button class="btn" type="submit">签发密钥</button>
+  </form>
+</div>
+<div class="panel table-wrap">
+  <table class="table">
+    {% for key in keys %}
+      <tr>
+        <td>{{ key.name }} · {{ key.prefix }}…</td>
+        <td>{{ key.scopes }}</td>
+        <td>{{ '已吊销' if key.revoked_at else '有效' }}</td>
+        <td>
+          <form method="post" action="{{ url_for('admin_v7.api_key_rotate', key_id=key.id) }}" class="inline"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn ghost sm" type="submit">轮换</button></form>
+          <form method="post" action="{{ url_for('admin_v7.api_key_revoke', key_id=key.id) }}" class="inline"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn ghost sm" type="submit">吊销</button></form>
+        </td>
+      </tr>
+    {% endfor %}
+  </table>
+</div>
+{% endblock %}

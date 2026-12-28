@@ -1,0 +1,33 @@
+{% extends "admin/base.html" %}
+{% block content %}
+<h1>出站 Webhook</h1>
+<div class="panel">
+  <form method="post" class="stack">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="field"><label>名称</label><input name="name" required></div>
+    <div class="field"><label>URL</label><input name="url" required placeholder="https://"></div>
+    <div class="field"><label>签名密钥</label><input name="secret"></div>
+    <div class="field"><label>事件</label><input name="events" value="order.created,payment.confirmed"></div>
+    <button class="btn" type="submit">保存</button>
+  </form>
+</div>
+<div class="panel">
+  {% for hook in hooks %}<div class="row"><span>{{ hook.name }} · {{ hook.url }}</span></div>{% else %}<p class="muted">暂无端点</p>{% endfor %}
+</div>
+<div class="panel table-wrap">
+  <h2>投递日志</h2>
+  <table class="table">
+    {% for row in deliveries %}
+      <tr>
+        <td>{{ row.event }}</td><td>{{ row.status }}</td><td>{{ row.attempts }}</td><td>{{ row.last_error }}</td>
+        <td>
+          <form method="post" action="{{ url_for('admin_v7.webhook_replay', delivery_id=row.id) }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button class="btn ghost sm" type="submit">重放</button>
+          </form>
+        </td>
+      </tr>
+    {% endfor %}
+  </table>
+</div>
+{% endblock %}

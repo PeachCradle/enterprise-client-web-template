@@ -1,6 +1,6 @@
-# 澄序采购 · 企业下单系统开源模板
+# 采购程序控制板 · 企业下单系统开源模板
 
-**V6 Beta** — 基于 Python / Flask 的企业采购与下单网站模板，包含用户端和企业管理后台。下载后无需修改代码，即可在后台更换品牌、联系方式、支付方式和法律文档。
+**V7 Phase 1** — 基于 Python / Flask 的可扩展采购与下单平台。默认品牌为「采购程序控制板」，部署后可在后台站点设置、配置中心或 `SITE_NAME` 环境变量中自由改名。系统不发送邮件，订单与售后提醒只显示在站内。
 
 > **演示模式声明：** 本项目默认启用演示支付（`DEMO_MODE=true`）。演示支付不会产生真实扣款，演示收款地址不能用于转账，演示发票不具备税务效力。本版本仅提供真实支付渠道的扩展接口，正式运营前必须自行完成支付接入，并遵守所在地区的法律法规。
 
@@ -52,7 +52,7 @@ chmod +x start.sh
 看到类似下面的输出即表示启动成功：
 
 ```text
-澄序采购 已启动： http://127.0.0.1:5000
+采购程序控制板 已启动： http://127.0.0.1:5000
  * Serving with waitress on http://127.0.0.1:5000
 ```
 
@@ -165,7 +165,7 @@ DATABASE_URL=postgresql+psycopg://chengxu:replace-with-a-random-password@db:5432
 | `DATABASE_URL` | `sqlite:///order.db` | 相对 SQLite 路径位于 `instance/`；也支持 PostgreSQL、MySQL |
 | `APP_TIMEZONE` | `Asia/Shanghai` | 页面显示时间所用时区，数据库保存 UTC |
 | `HOST` / `PORT` | `127.0.0.1` / `5000` | 本地启动监听地址和端口 |
-| `SITE_NAME` | `澄序采购` | 网站名称初始值 |
+| `SITE_NAME` | `采购程序控制板` | 网站名称初始值，可随时在后台修改 |
 | `SITE_TAGLINE` | `为企业日常采购，留出更多从容。` | 网站标语初始值 |
 | `SUPPORT_EMAIL` | `support@example.com` | 页脚展示的客服邮箱，请替换 |
 | `SUPPORT_CONTACT` | `客服时间：工作日 09:00–18:00` | 其他客服联系方式 |
@@ -204,6 +204,17 @@ pip install -r requirements-mysql.txt
 ## 真实支付接入
 
 支付接口位于 `app/services/payment_providers.py`。请阅读 [docs/PAYMENT_INTEGRATION.md](docs/PAYMENT_INTEGRATION.md)，了解如何接入 Stripe、NOWPayments 或 BTCPay Server。当前版本中的真实支付适配器尚未实现，填写密钥不会直接启用真实收款。
+
+## V7 Phase 1
+
+- 插件目录 `plugins/` 与内置参考插件，支持钩子、后台菜单和页面插槽。
+- `/api/v1` 开放接口、作用域 API Key、幂等键、可选 HMAC 签名、出站 Webhook 与 OpenAPI 3.1。
+- 配置中心、模块开关、主题 Token、自定义字段、命令面板（Ctrl/Cmd+K）。
+- 多规格 SKU、阶梯价、优惠券、地址簿、收藏、再次购买、CSV 批量下单、站内工单、客户等级、回收站。
+- 审计哈希链、四眼审批、设备会话、IP 规则与 RBAC/ABAC。
+- 开发者命令：`flask v7 security-check`、`flask v7 plugin list`、`flask v7 plugin scaffold <name>`、`flask v7 export-openapi`。
+
+从 V6 升级时保留 `instance/`，启动后会自动补齐新表和缺失列。
 
 ## 从 V5 升级
 

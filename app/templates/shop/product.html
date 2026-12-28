@@ -9,7 +9,19 @@
     <p class="price">{{ product.price|money }} / {{ product.unit }}</p>
     <p class="muted">{{ product.description }}</p>
     <p>库存 {{ product.stock }} {{ product.unit }}{% if product.is_low_stock %} · <span class="badge warn">库存紧张</span>{% endif %}</p>
+    {% set skus = product_skus(product) if product_skus is defined else [] %}
     {% if current_user.is_authenticated and current_user.is_customer %}
+      {% if skus %}
+      <form method="post" action="{{ url_for('shop_v7.cart_add_sku') }}" class="qty">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="next" value="{{ url_for('shop.product_detail', product_id=product.id) }}">
+        <select name="sku_id" required>
+          {% for sku in skus %}<option value="{{ sku.id }}">{{ sku.sku }} · {{ sku.price|money }} · 库存 {{ sku.stock }}</option>{% endfor %}
+        </select>
+        <input type="number" name="quantity" min="1" value="1">
+        <button class="btn" type="submit">加入购物车</button>
+      </form>
+      {% else %}
       <form method="post" action="{{ url_for('shop.cart_add') }}" class="qty">
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
         <input type="hidden" name="product_id" value="{{ product.id }}">
@@ -17,9 +29,15 @@
         <input type="number" name="quantity" min="1" max="{{ product.stock }}" value="1">
         <button class="btn" type="submit">加入购物车</button>
       </form>
+      {% endif %}
+      <form method="post" action="{{ url_for('shop_v7.favorite_toggle', product_id=product.id) }}" class="mt-md">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="btn ghost" type="submit">收藏 / 取消收藏</button>
+      </form>
     {% else %}
       <a class="btn" href="{{ url_for('shop.login', next=request.path) }}">登录后购买</a>
     {% endif %}
+    {{ render_slot('product.after_summary') }}
   </div>
 </section>
 {% if related %}

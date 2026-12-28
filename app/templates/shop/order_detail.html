@@ -29,6 +29,10 @@
   {% endif %}
 </div>
 <div class="row">
+  <form method="post" action="{{ url_for('shop_v7.reorder', order_id=order.id) }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button class="btn secondary" type="submit">再次购买</button>
+  </form>
   {% if order.status == 'pending' and order.payment_status != 'paid' %}
     <form method="post" action="{{ url_for('shop.order_cancel', order_id=order.id) }}">
       <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">

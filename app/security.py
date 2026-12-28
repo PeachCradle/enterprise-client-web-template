@@ -125,16 +125,24 @@ def note_register_attempt() -> None:
 
 
 def audit(action: str, detail: str = "", actor: User | None = None, target: str = "") -> None:
-    db.session.add(
-        AuditLog(
-            actor_id=actor.id if actor else None,
-            actor_email=(actor.email if actor else "")[:120],
-            action=action[:60],
-            target=(target or "")[:120],
-            detail=(detail or "")[:500],
-            ip=client_ip()[:64] if has_request_context() else "system",
-        )
+    entry = AuditLog(
+        actor_id=actor.id if actor else None,
+        actor_email=(actor.email if actor else "")[:120],
+        action=action[:60],
+        target=(target or "")[:120],
+        detail="".join(ch for ch in (detail or "") if ord(ch) >= 32 and ord(ch) != 127)[:500],
+        ip=client_ip()[:64] if has_request_context() else "system",
     )
+    db.session.add(entry)
+    try:
+        from app.audit_chain import seal_entry
+
+        seal_entry(entry)
+    except Exception:
+        from flask import current_app, has_app_context
+
+        if has_app_context():
+            current_app.logger.debug("audit chain seal skipped", exc_info=True)
 
 
 def apply_security_headers(response):
@@ -205,12 +213,26 @@ def save_safe_image(file_storage) -> str | None:
 
 
 def safe_next_url(candidate: str, fallback: str) -> str:
+    from urllib.parse import unquote
+
     nxt = candidate or ""
+    decoded = unquote(unquote(nxt))
+    lowered = nxt.lower()
     if (
         nxt.startswith("/")
         and not nxt.startswith("//")
+        and not decoded.startswith("//")
         and "\\" not in nxt
-        and not any(ord(ch) < 0x20 or ord(ch) == 0x7F for ch in nxt)
+        and "\\" not in decoded
+        and "%2f" not in lowered
+        and "%5c" not in lowered
+        and "%252f" not in lowered
+        and "%255c" not in lowered
+        and "%0d" not in lowered
+        and "%0a" not in lowered
+        and not any(ord(ch) < 0x20 or ord(ch) == 0x7F or ch.isspace() for ch in nxt)
+        and "://" not in nxt
+        and "://" not in decoded
     ):
         return nxt
     return fallback

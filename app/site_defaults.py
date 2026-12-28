@@ -80,7 +80,7 @@ REFUND = """## 一、取消订单
 """
 
 BASE_DEFAULTS = {
-    "site_name": "澄序采购",
+    "site_name": "采购程序控制板",
     "site_tagline": DEFAULT_TAGLINE,
     "footer_copyright": "© {year} {site_name} · 保留所有权利",
     "support_email": "support@example.com",
@@ -93,7 +93,7 @@ BASE_DEFAULTS = {
     "terms_content": TERMS.strip(),
     "privacy_content": PRIVACY.strip(),
     "refund_content": REFUND.strip(),
-    "invoice_seller_name": "澄序采购科技有限公司",
+    "invoice_seller_name": "采购程序控制板科技有限公司",
     "invoice_seller_tax_id": "91310000MA1FL0CX88",
     "invoice_seller_address": "上海市浦东新区世纪大道 1 号",
     "invoice_seller_phone": "021-58880000",

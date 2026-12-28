@@ -1,6 +1,14 @@
 {% extends "admin/base.html" %}
 {% block content %}
 <h1>审计日志</h1>
+<div class="row mb-md">
+  <form method="post" action="{{ url_for('admin_v7.audit_verify') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button class="btn" type="submit">校验审计链完整性</button>
+  </form>
+  <a class="btn ghost" href="{{ url_for('admin_v7.audit_export', fmt='csv') }}">导出 CSV</a>
+  <a class="btn ghost" href="{{ url_for('admin_v7.audit_export', fmt='json') }}">导出 JSON</a>
+</div>
 <div class="panel table-wrap">
   <table class="table">
     <thead><tr><th>时间</th><th>操作者</th><th>动作</th><th>对象</th><th>详情</th><th>IP</th></tr></thead>

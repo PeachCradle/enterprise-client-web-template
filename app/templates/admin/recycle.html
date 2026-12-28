@@ -1,0 +1,29 @@
+{% extends "admin/base.html" %}
+{% block content %}
+<h1>回收站</h1>
+<div class="panel">
+  <h2>商品</h2>
+  {% for p in products %}
+    <div class="row"><span>{{ p.name }}</span>
+      <form method="post" action="{{ url_for('admin_v7.recycle_action', kind='product', item_id=p.id, action='restore') }}" class="inline"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn ghost sm">恢复</button></form>
+      <form method="post" action="{{ url_for('admin_v7.recycle_action', kind='product', item_id=p.id, action='purge') }}" class="inline"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn ghost sm">永久删除</button></form>
+    </div>
+  {% else %}<p class="muted">没有已删除商品</p>{% endfor %}
+</div>
+<div class="panel">
+  <h2>分类</h2>
+  {% for c in categories %}
+    <div class="row"><span>{{ c.name }}</span>
+      <form method="post" action="{{ url_for('admin_v7.recycle_action', kind='category', item_id=c.id, action='restore') }}" class="inline"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn ghost sm">恢复</button></form>
+    </div>
+  {% else %}<p class="muted">没有已删除分类</p>{% endfor %}
+</div>
+<div class="panel">
+  <h2>优惠券</h2>
+  {% for c in coupons %}
+    <div class="row"><span>{{ c.code }}</span>
+      <form method="post" action="{{ url_for('admin_v7.recycle_action', kind='coupon', item_id=c.id, action='restore') }}" class="inline"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn ghost sm">恢复</button></form>
+    </div>
+  {% else %}<p class="muted">没有已删除优惠券</p>{% endfor %}
+</div>
+{% endblock %}

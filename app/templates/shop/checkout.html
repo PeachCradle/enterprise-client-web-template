@@ -2,6 +2,7 @@
 {% block title %}结算 · {{ brand_name }}{% endblock %}
 {% block content %}
 <section class="hero"><h1>确认订单</h1><p>提交后进入支付页。请在支付完成前保留本流程。</p></section>
+{{ render_slot('checkout.before_form') }}
 <div class="pay-grid">
   <div class="panel">
     <form method="post" class="stack">
@@ -10,6 +11,7 @@
       <div class="field"><label>联系电话</label>{{ form.recipient_phone() }}</div>
       <div class="field"><label>收货地址</label>{{ form.recipient_address() }}</div>
       <div class="field"><label>订单备注</label>{{ form.notes(rows=3) }}</div>
+      <div class="field"><label>优惠券</label><input name="coupon_code" maxlength="40" placeholder="可选"></div>
       {% for field in form %}{% for err in field.errors %}<div class="flash error">{{ err }}</div>{% endfor %}{% endfor %}
       <p class="muted checkout-payments">
         {% if enabled_payment_names %}可用支付方式：{{ enabled_payment_names|join('、') }}{% else %}当前暂无可用的支付方式，提交订单后请联系客服。{% endif %}
@@ -22,8 +24,12 @@
     {% for item in items %}
       <div class="row"><span>{{ item.product.name }} × {{ item.quantity }}</span><span>{{ item.subtotal|money }}</span></div>
     {% endfor %}
+    {% for row in sku_items or [] %}
+      <div class="row"><span>{{ row.name }} × {{ row.quantity }}</span><span>{{ row.subtotal|money }}</span></div>
+    {% endfor %}
     <hr class="rule">
     <div class="row"><strong>应付</strong><strong>{{ total|money }}</strong></div>
+    {{ render_slot('checkout.after_summary') }}
   </div>
 </div>
 {% endblock %}
