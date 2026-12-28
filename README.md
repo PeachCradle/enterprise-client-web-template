@@ -4,7 +4,7 @@
 
 **V7** 是基于 **Python / Flask** 构建的新一代可扩展企业采购、下单与后台管理开源模板。系统延续克制精致的 **Apple 风格界面与浅色/深色双主题**，并在 V6 基础上全面升级为 **高自由度可二次开发平台**：内置插件系统、事件钩子、UI 插槽、模块热开关、版本化 `/api/v1` 开放接口、出站 Webhook、企业级零信任安全扩展以及大量高频采购实用功能。
 
-默认品牌名称为 **「采购程序控制板」**，部署者可在后台「站点设置」、「配置中心」或通过 `SITE_NAME` 环境变量自由修改为任意品牌名。系统默认**不发送邮件或短信**，订单、支付与售后提醒均在站内展示。
+默认品牌名称为 **「采购程序控制板」**，部署者可在后台「站点设置」、通过「配置中心」导入 JSON 配置，或通过 `SITE_NAME` 环境变量自由修改为任意品牌名。系统默认**不发送邮件或短信**，订单、支付与售后提醒均在站内展示。
 
 > **演示模式声明：** 本项目默认启用演示支付（`DEMO_MODE=true`）。演示支付不会产生真实扣款，演示收款地址不能用于真实转账，演示发票不具备税务效力。正式运营前请先完成真实支付接入，并遵守所在地区的法律法规。
 
@@ -179,7 +179,7 @@ cp .env.example .env
 
 Windows PowerShell：`Copy-Item .env.example .env`。编辑 `.env` 后重启（`.env` 不会被提交到仓库）。
 
-- 修改品牌名：可在 `.env` 中设置 `SITE_NAME=你的平台名称`，或直接登录后台「站点设置 / 配置中心」实时修改。
+- 修改品牌名：可在 `.env` 中设置 `SITE_NAME=你的平台名称`，或直接登录后台「站点设置」实时修改。「配置中心」可修改品牌副标题和 Logo，也可通过导入 JSON 配置修改品牌名。
 - 站点品牌相关的环境变量在首次初始化时写入数据库；之后可在后台修改，也可在页面底部选择「恢复初始设置」重新应用 `.env` 中的值。
 
 ---
@@ -262,6 +262,8 @@ pip install -r requirements-mysql.txt
 2. 拉取最新 `Main-V7`（V7）代码，保留原有的 `instance/` 目录。
 3. 运行 `./start.sh`。启动时会自动就地创建 V7 新增表与缺失列，保留原有用户、订单、商品与设置数据，无需手工迁移。
 
+升级不会覆盖数据库中已保存的站点设置。如果旧数据库仍保存着 V6 的默认品牌名，请在后台「站点设置」中手动改为 **采购程序控制板** 或你自己的品牌名。
+
 ### 从 V5 升级
 
 同样保留并备份 `instance/` 目录后启动即可自动平滑升级；V5 的 `PAYMENT_MODE`、`BRAND_NAME` 环境变量依然兼容。
@@ -278,7 +280,7 @@ pip install -r requirements-mysql.txt
   4. 使用 Waitress 提供服务，并参考 [deploy/nginx.conf.example](deploy/nginx.conf.example) 配置 Nginx 与 HTTPS：
 
 ```bash
-waitress-serve --listen=127.0.0.1:5000 --ident=chengxu wsgi:app
+waitress-serve --listen=127.0.0.1:5000 --ident=enterprise-client-web-template wsgi:app
 ```
 
 ---
@@ -304,15 +306,19 @@ app/
   admin.py                 管理后台与运营管理
   shop.py                  用户端商城与采购流程
   billing.py               支付与发票业务
-  models.py                数据模型（含 V7 扩展模型与自动升级）
+  models.py                基础数据模型
+  models_v7.py             V7 扩展数据模型
+  schema.py                启动时自动升级数据库结构
   site_settings.py         站点设置与安全的法律文档渲染
-  core/                    V7 内核（插件、Hook、插槽、配置中心、安全策略）
+  plugins.py               V7 插件引擎（另见 hooks.py、slots.py、theme.py、rbac.py）
+  builtin_plugins/         V7 内置参考插件
+  webhooks_out.py          V7 出站 Webhook
   api/                     V7 版本化 /api/v1 开放接口、Webhook 与 OpenAPI 3.1
   services/                订单、库存与统一支付接口
   payments/                支付适配器
   templates/               Apple 风格页面模板（含命名插件插槽）
   static/                  样式、脚本、命令面板与图片
-plugins/                   独立插件目录（含内置参考插件）
+plugins/                   自定义插件目录
 deploy/                    Nginx 配置示例
 docs/                      支付接入文档与界面截图
 tests/                     4,373 项功能与全方位防御性安全测试
