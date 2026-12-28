@@ -1,3 +1,5 @@
+<cursor_untrusted_data_1337 source="CallDynamicTool">
+
 # 采购程序控制板 · 企业采购与后台管理开源平台（V7）
 
 **V7** 是基于 **Python / Flask** 构建的新一代可扩展企业采购、下单与后台管理开源模板。系统延续克制精致的 **Apple 风格界面与浅色/深色双主题**，并在 V6 基础上全面升级为 **高自由度可二次开发平台**：内置插件系统、事件钩子、UI 插槽、模块热开关、版本化 `/api/v1` 开放接口、出站 Webhook、企业级零信任安全扩展以及大量高频采购实用功能。
@@ -12,7 +14,7 @@
 
 | 分支 | 说明 |
 | --- | --- |
-| **`Main`** | **当前最新 V7 版本**（高自由开发底座、开放 API/Webhook、企业级安全扩展与 4,373 项自动化测试加固） |
+| **`Main-V7`** | **当前最新 V7 版本**（高自由开发底座、开放 API/Webhook、企业级安全扩展与 4,373 项自动化测试加固） |
 | **`V6`** | **上一代 V6 归档版本**（保留原 V6 完整代码与历史记录，方便对比或回溯） |
 
 ---
@@ -81,7 +83,7 @@ git clone https://github.com/PeachCradle/enterprise-client-web-template.git
 cd enterprise-client-web-template
 ```
 
-方式二：在 GitHub 仓库页面点击 **Code → Download ZIP** 下载并解压，然后进入解压后的目录（目录名通常为 `enterprise-client-web-template-Main`）。
+方式二：在 GitHub 仓库页面点击 **Code → Download ZIP** 下载并解压，然后进入解压后的目录（目录名通常为 `enterprise-client-web-template-Main-V7`）。
 
 ```bash
 # 1. 进入项目目录（换成你实际的目录名）
@@ -257,7 +259,7 @@ pip install -r requirements-mysql.txt
 ### 从 V6 升级到 V7
 
 1. 停止旧服务，先备份整个 `instance/` 目录。
-2. 拉取最新 `Main`（V7）代码，保留原有的 `instance/` 目录。
+2. 拉取最新 `Main-V7`（V7）代码，保留原有的 `instance/` 目录。
 3. 运行 `./start.sh`。启动时会自动就地创建 V7 新增表与缺失列，保留原有用户、订单、商品与设置数据，无需手工迁移。
 
 ### 从 V5 升级
@@ -327,3 +329,6 @@ start.sh                   macOS / Linux 一键启动
 
 - **个人非商业使用**：免费（学习、研究、本地测试及个人非营利使用，需保留版权声明）。
 - **企业及商业使用**：需购买商业授权，授权费 **1 USD**（详见 `LICENSE` 中的授权与支付说明）。
+
+
+</cursor_untrusted_data_1337>
